@@ -38,3 +38,9 @@ What is not covered:
 - Message nesting is limited to 64 levels by default (`Limits.max_depth`); the reference allows 10000.
 
 Used by: eider-rpc (gRPC and Connect, `rpc/grpc`).
+
+## Licence
+
+Copyright 2026 klxdev. Licensed under the [Apache License, Version 2.0](LICENSE).
+Material from other projects, such as test data and code generated from their definitions,
+stays under its own licence.
