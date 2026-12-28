@@ -1,45 +1,147 @@
 # eider-proto
 
-Protocol Buffers for [Eider](https://github.com/eider-lang/eider-lang): proto3, the wire rules of proto2, and ProtoJSON, in pure Eider: no capability, and it depends on nothing (no HTTP, no RPC).
+**Protocol Buffers for [Eider](https://github.com/eider-lang/eider-lang) programs: binary messages and their JSON form, from `.proto` files or from your own types.**
 
-- **`proto`**: the wire format as a `std/serialization` format. Varints and zigzag, fixed32/64, length-delimited fields, packed repeated fields, maps, oneofs, enums, nested messages; **unknown fields are kept** through a decode and an encode. A type that is `@[derive(Serialize, Deserialize)]` goes to bytes with `proto.encode(registry, "pkg.Message", x)` and back with `proto.decode[T](registry, "pkg.Message", bytes)`. Limits on nesting, size and elements; malformed input is an `Err` that says where.
-- **`@[derive(Schema)]`** (in `proto`): a record describes its own message, with no `.proto` file and no hand-built registry. `@[proto(name = "demo.Person")]` on the type, `@[proto(tag = 1)]` on a field (also `kind = "sint64"` and the like, `key` for a map's key type, `unpacked`); `proto.schema[Person]()` is the registry, `proto.marshal(reg, x)` and `proto.unmarshal[Person](reg, bytes)` write and read it. Nested records, `Option`, `List`, `Map[String, V]`, `Box` (a type that contains itself) and oneofs (an `Option` of an enum whose variants have tags).
-- **`proto/protojson`**: ProtoJSON, the canonical JSON form, for the same messages: `protojson.marshal(reg, x)` and `protojson.unmarshal[Person](reg, text)` for a derived record, `protojson.encode(reg, extra, "pkg.Message", x)` / `decode` for any message, `from_wire` / `to_wire` without a type. lowerCamelCase keys (both forms are read), 64-bit integers as strings, base64 `bytes` (URL-safe and unpadded are read), enum names (numbers are read), `NaN` and `Infinity`, defaults left out, `null`, oneofs, maps with any key type, and the well-known types' own forms: `Timestamp`, `Duration`, `FieldMask`, the wrappers, `Struct`, `Value`, `ListValue`, `NullValue`, `Empty`, and `Any` (the registry is the type registry). Options: `emit_defaults`, `proto_names`, `enum_numbers`, `ignore_unknown`. Its JSON reader and writer are its own.
-- **`proto.Extra`** (in `proto`): what a schema says that a `Registry` does not hold, next to it: enums with the names of their values, a field's enum type and JSON name, and proto2's `required`, closed enums and declared defaults. `proto.encode_ex` / `decode_ex` apply the proto2 rules (a missing required field is an `Err`; a number that a closed enum does not have stays in `unknown_fields`; a default is read for an absent field); groups are a field kind of the registry (`proto.GROUP`, `group_field`). For a derived record: `@[proto(required)]`, `@[proto(json = "name")]`, `@[proto(enum_type = "pkg.Enum")]`, `kind = "group"`, with `proto.add_extra[T]` and `proto.add_enum_type[E]`.
-- **`proto/reflect`**: a schema from descriptors (serialized `FileDescriptorProto`s, proto2 or proto3): the `Extra` of a generated module (`reflect.extra_of(descs)`, from its `add_descs`), or the registry too, for messages without Eider types (`reflect.load`, `add_file`, `add_well_known`; extensions are fields named `[pkg.name]`).
-- **`proto/parser`**: a `.proto` parser (proto3, and the proto2 syntax found in imported files): messages, nested types, `map`, `oneof`, `optional`, enums, `service`/`rpc` with streaming, `reserved`, options. gogoproto and every other option are tolerated.
-- **`proto/gen`**: writes Eider modules from parsed files: record types with `@[derive(Serialize, Deserialize)]`, enums, oneof enums, the `Registry` of the schema, recursive messages (the field that closes a cycle is a `Box`; Eider 0.7.11), `encode_<msg>` / `decode_<msg>`. `proto/wkt` has `Any`, `Timestamp`, `Duration`, `Empty`, `FieldMask`, the wrappers, and `Struct`, `Value` and `ListValue`.
-- **`examples/protoc/protoc_eider.ei`**: the command line: `eider run examples/protoc/protoc_eider.ei <out dir> <include dir> <strip prefix|-> <package prefix|-> <root.proto>...`.
+[Reference](docs/reference.md) · [Development and conformance](docs/development.md) · [Changelog](CHANGELOG.md)
 
-How proto3 maps to Eider types is in the header of `proto.ei` and `gen.ei` (enum fields are `i32`, `float` is `f64`, a map is `Map[String, V]` with integer keys as text, a singular message is an `Option`).
+> [!WARNING]
+> **Alpha.** The API changes with Eider's minor versions. It has had no outside security audit.
+> The code generator is for proto3: proto2 messages work only with a schema from descriptors or written in Eider. The text format and
+> editions are missing ([Limits](#limits)).
 
-## Tests
+- **No `.proto` file needed.** `@[derive(Schema)]` makes a record describe its own message.
+- **Or start from `.proto` files.** The generator writes Eider modules with records, enums and the functions that encode and decode them.
+- **Checked against the official suite.** 2675 of 2675 tests of protobuf's conformance runner (v29.3) pass, binary and JSON, proto3 and
+  proto2. The text format and editions tests are skipped ([details](docs/development.md#conformance)).
+- **Unknown fields are kept.** A message from a newer program passes through an older one unchanged.
+- **Bad input is an error.** Malformed bytes give an `Err` that says where, and nesting, size and element counts have limits.
+- **No capabilities and no dependencies.** The library is pure Eider, with no HTTP and no RPC in it.
 
-`tests/proto_test` (wire primitives, every field kind, merging, unknown fields, malformed input), `tests/parser_test`, `tests/session_test` (the session services: filesync, auth, secrets, sshforward, upload, exporter and fsutil's wire types), `tests/buildkit_test` (types generated from BuildKit's `control.proto` and what it imports, in `tests/buildkit/`), and **`tests/golden_test`**: 498 random instances of BuildKit's control, ops, policy, worker and status messages written by Google's protobuf for Python (`tests/golden/python.txt`) decode and re-encode without losing a byte; `tests/golden.sh` has the reference parser read what Eider wrote and compare it with the originals (498 of 498 equal).
+## Get started
 
-**`tests/derive_test`**: a derived registry is the hand-built one field for field, and writes the same bytes. **`tests/protojson_test`**: ProtoJSON for derived records (what is written, read and refused, the options, enum names, `Any`, the time types). **`tests/proto2_test`**: `required`, closed enums, defaults and groups, by hand, derived, and from the descriptor of the suite's proto2 test message.
+You need [Eider](https://github.com/eider-lang/eider-lang#get-started) 0.11. In a project (`eider new app` makes one):
 
-### Conformance
+```sh
+eider add proto --git https://github.com/klxdev/eider-proto.git --version 0.11.0
+```
 
-**The official runner.** protobuf's `conformance_test_runner` (built from protobuf v29.3) against `examples/conformance/testee.ei`, with `--enforce_recommended` and no list of expected failures: **2675 of 2675 tests pass**, the required and the recommended ones, for `TestAllTypesProto3` and `TestAllTypesProto2`, binary and JSON, input and output (1368 requests with binary input and binary output, 617 with binary input and JSON output, 250 with JSON input and binary output, 440 with JSON input and JSON output). The testee has the two messages from their descriptors (`proto/reflect`). The runner's text format tests (414) and its editions messages are answered `skipped`. `sh tests/runner.sh` builds the testee and runs the runner when it is installed (`CONFORMANCE_TEST_RUNNER`; protobuf has no binary release of it, it is the cmake target `conformance_test_runner` with `-Dprotobuf_BUILD_CONFORMANCE=ON`), `skip` otherwise.
+The package uses nothing, so it needs no grants in `eider.toml`. Then `import proto`, and `import proto.protojson` for JSON.
 
-`tests/conformance/runner.txt` is every request of that run with the response the runner accepted. `examples/conformance/tests/replay_test` replays it without the runner: each request must get the recorded response again, and the proto3 requests also go through the generated record type (1129 messages equal, 282 refused as the runner expects, 2 that a record cannot hold).
+## Examples
 
-**The reference implementation for Go.** `tests/conformance_test` holds the wire format to the conformance suite's proto3 test message, `TestAllTypesProto3` (generated into `tests/conformance/` from the descriptor that Google's protobuf for Go carries), on 1970 inputs: 1555 valid ones and 415 that must be refused. The cases follow the categories of the official runner's binary cases: valid data for every scalar type as a singular, repeated (packed, unpacked and mixed input), map and oneof field, the last value winning, merging of message fields, the well-known types as messages, unknown fields of every wire type (groups too), premature end of input at every point, illegal tags, varints, lengths and groups, invalid UTF-8, and 60 random messages. Every input goes through `decode_value`/`encode_value` and through the generated record type.
+### A message from your own type
 
-What each input must do is decided by the reference implementation, not by this library: `tests/conformance.sh` (needs `go`; `skip` without) has protobuf-go generate the cases, say which are valid, and read every re-encoding Eider writes, which must parse to a message equal to its own parse of the input, unknown fields included. `tests/conformance/proto3.txt` is the result as last recorded and verified, so the test runs without Go. With Go, `tests/conformance.sh` also checks ProtoJSON on the 1555 valid inputs, both ways: protobuf-go's `protojson` reads the JSON Eider writes, and Eider reads the JSON it writes (1546 messages; 9 more have no JSON form for either, a `FieldMask` path that is no field path). This part is not recorded.
+```rust
+import std.serialization
+import std.utf8
+import proto
+import proto.protojson
 
-What is not covered:
+@[derive(Serialize, Deserialize, Schema), proto(name = "demo.Person")]
+type Person = {
+    @[proto(tag = 1)] name: String,
+    @[proto(tag = 2)] id: u64,
+    @[proto(tag = 3)] emails: List[String],
+}
 
-- The text format, and editions (a descriptor of a file that uses editions is refused by `proto/reflect`).
-- proto2 in the parser and the generator: `proto/parser` refuses a `group` and does not keep `required`, `[default = ...]` or `extend`, so there are no generated record types for such messages. Their schema comes from descriptors (`proto/reflect`) or is written by hand or derived, and the wire and JSON rules apply to it. An absent field with presence is `None`; its declared default is `proto.default_value`, not a value of the record. Extensions exist only in a registry read from descriptors; MessageSet is not implemented.
-- ProtoJSON needs an `Extra` for enum names and `NullValue` (without one an enum is its number), and a oneof's member of a derived record is keyed by its variant's name. An unknown number of a `NullValue` is written as `null`, as protobuf-go does. JSON nesting is limited to 100 levels (`Options.max_depth`).
-- A `string` that contains U+0000 is valid protobuf, and an Eider `String` cannot hold one: `decode[T]` into a record is an `Err` for such a message (17 of the valid inputs), `decode_value` reads it.
-- Message nesting is limited to 64 levels by default (`Limits.max_depth`); the reference allows 10000.
+fn main() uses io {
+    let reg = proto.schema[Person]()
+    let ada = Person(String.from("Ada"), 42, List[String.from("ada@example.com")])
 
-Used by: eider-rpc (gRPC and Connect, `rpc/grpc`).
+    let bytes = proto.marshal(reg, ada).unwrap()
+    print("{bytes.len()} bytes on the wire")
+    match proto.unmarshal[Person](reg, bytes) {
+        Ok(p) => print("read back {p.name}, id {p.id}")
+        Err(e) => print(utf8.lossy(serialization.error_text(e)))
+    }
 
-## Licence
+    print(utf8.lossy(protojson.marshal(reg, ada).unwrap()))
+}
+```
+
+```text
+24 bytes on the wire
+read back Ada, id 42
+{"name":"Ada","id":"42","emails":["ada@example.com"]}
+```
+
+### A message from a `.proto` file
+
+`protos/person.proto`:
+
+```proto
+syntax = "proto3";
+package demo;
+
+message Person {
+  string name = 1;
+  uint64 id = 2;
+  repeated string emails = 3;
+}
+```
+
+The generator is a program in this repository. Run it from a clone, with the output directory, the include directory, a prefix to strip
+from import paths and a package prefix (`-` for none), and the files:
+
+```sh
+eider run examples/protoc/protoc_eider.ei ../app ../app/protos - - person.proto
+```
+
+It writes `person.ei`, which your program imports:
+
+```rust
+import std.serialization
+import std.utf8
+import app.person
+
+fn main() uses io {
+    let reg = person.registry()
+    let grace = person.Person(String.from("Grace"), 7, List[], serialization.Bytes(List[]))
+    let bytes = person.encode_person(reg, grace).unwrap()
+    match person.decode_person(reg, bytes) {
+        Ok(p) => print("{p.name} has {p.emails.len()} emails")
+        Err(e) => print(utf8.lossy(serialization.error_text(e)))
+    }
+}
+```
+
+```text
+Grace has 0 emails
+```
+
+## What is in the box
+
+| Module | What it does |
+|---|---|
+| `proto` | The wire format, `@[derive(Schema)]`, registries, and the proto2 rules (`proto.Extra`) |
+| `proto.protojson` | ProtoJSON, with the well-known types' own forms |
+| `proto.reflect` | A schema from descriptors, for messages without Eider types |
+| `proto.parser`, `proto.gen` | A `.proto` parser, and the generator of Eider modules |
+| `proto.wkt` | `Any`, `Timestamp`, `Duration`, `Struct` and the other well-known types |
+
+The [reference](docs/reference.md) describes each module. For gRPC and Connect, see [eider-rpc](https://github.com/eider-lang/eider-rpc), which is built on this library.
+
+## Limits
+
+- No text format and no editions.
+- The parser and the generator don't cover proto2: a `group` is refused, and `required`, `[default = ...]` and `extend` are not kept.
+- MessageSet is not implemented, and extensions exist only in a registry read from descriptors.
+- A `string` that contains U+0000 is valid protobuf, but decoding it into a record is an `Err`. `decode_value` reads it.
+- Messages nest at most 64 levels by default, and JSON at most 100.
+
+The [full list](docs/reference.md#limits) has the details.
+
+## Development
+
+```sh
+sh scripts/build.sh     # fetch the dependencies, check every module
+sh scripts/test.sh      # build, then run the tests
+```
+
+The tests that compare with other implementations are skipped when those are not installed. [docs/development.md](docs/development.md) describes
+every test and how the conformance results were made.
+
+## License
 
 Copyright 2026 klxdev. Licensed under the [Apache License, Version 2.0](LICENSE).
 Material from other projects, such as test data and code generated from their definitions,
