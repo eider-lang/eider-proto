@@ -3,6 +3,10 @@
 eider-proto's versions (semver). Before 1.0 the MAJOR.MINOR is the Eider toolchain's it goes
 with (`eider` in eider.toml), the PATCH its own.
 
+## 0.11.0
+
+For Eider 0.11: the version and the `eider` series move to 0.11 with the toolchain; no source changes.
+
 ## 0.10.2
 
 Additions (eider-lang#32). Nothing that built with 0.10.1 changes: the types, the wire output and every recorded test output are as they were.
