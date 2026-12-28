@@ -1,6 +1,6 @@
 # eider-proto
 
-Protocol Buffers for [Eider](https://github.com/klxdev/eider-lang): proto3, the wire rules of proto2, and ProtoJSON, in pure Eider: no capability, and it depends on nothing (no HTTP, no RPC).
+Protocol Buffers for [Eider](https://github.com/eider-lang/eider-lang): proto3, the wire rules of proto2, and ProtoJSON, in pure Eider: no capability, and it depends on nothing (no HTTP, no RPC).
 
 - **`proto`**: the wire format as a `std/serialization` format. Varints and zigzag, fixed32/64, length-delimited fields, packed repeated fields, maps, oneofs, enums, nested messages; **unknown fields are kept** through a decode and an encode. A type that is `@[derive(Serialize, Deserialize)]` goes to bytes with `proto.encode(registry, "pkg.Message", x)` and back with `proto.decode[T](registry, "pkg.Message", bytes)`. Limits on nesting, size and elements; malformed input is an `Err` that says where.
 - **`@[derive(Schema)]`** (in `proto`): a record describes its own message, with no `.proto` file and no hand-built registry. `@[proto(name = "demo.Person")]` on the type, `@[proto(tag = 1)]` on a field (also `kind = "sint64"` and the like, `key` for a map's key type, `unpacked`); `proto.schema[Person]()` is the registry, `proto.marshal(reg, x)` and `proto.unmarshal[Person](reg, bytes)` write and read it. Nested records, `Option`, `List`, `Map[String, V]`, `Box` (a type that contains itself) and oneofs (an `Option` of an enum whose variants have tags).
