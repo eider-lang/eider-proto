@@ -6,18 +6,18 @@ import proto
 import proto.tests.buildkit.google_protobuf_any
 
 @[derive(Serialize, Deserialize)]
-pub type Status = {
+type Status = {
     code: i32,
     message: String,
     details: List[google_protobuf_any.Any],
     @[serialization(default)] unknown_fields: serialization.Bytes,
 }
 
-pub fn encode_status(reg: proto.Registry, x: Status) -> Result[List[u8], serialization.Error] { proto.encode(reg, "google.rpc.Status", x) }
+fn encode_status(reg: proto.Registry, x: Status) -> Result[List[u8], serialization.Error] { proto.encode(reg, "google.rpc.Status", x) }
 
-pub fn decode_status(reg: proto.Registry, b: List[u8]) -> Result[Status, serialization.Error] { proto.decode[Status](reg, "google.rpc.Status", b) }
+fn decode_status(reg: proto.Registry, b: List[u8]) -> Result[Status, serialization.Error] { proto.decode[Status](reg, "google.rpc.Status", b) }
 
-fn reg_status(inout r: proto.Registry) {
+private fn reg_status(inout r: proto.Registry) {
     let mut m = proto.message("google.rpc.Status")
     m = m.field(1, "code", proto.INT32)
     m = m.field(2, "message", proto.STRING)
@@ -26,24 +26,24 @@ fn reg_status(inout r: proto.Registry) {
 }
 
 /// This file's messages (and its imports') added to `r`.
-pub fn add_to(inout r: proto.Registry) {
+fn add_to(inout r: proto.Registry) {
     google_protobuf_any.add_to(inout r)
     reg_status(inout r)
 }
 
-pub fn registry() -> proto.Registry {
+fn registry() -> proto.Registry {
     let mut r = proto.registry()
     add_to(inout r)
     r
 }
 
 /// This file's descriptor (a serialized FileDescriptorProto), for server reflection (eider-rpc).
-pub fn file_desc() -> proto.FileDesc {
+fn file_desc() -> proto.FileDesc {
     proto.FileDesc(String.from("google/rpc/status.proto"), List[String.from("google/protobuf/any.proto")], encoding.unhex("0a17676f6f676c652f7270632f7374617475732e70726f746f120a676f6f676c652e7270631a19676f6f676c652f70726f746f6275662f616e792e70726f746f22660a0653746174757312120a04636f64651801200128055204636f646512180a076d65737361676518022001280952076d657373616765122e0a0764657461696c7318032003280b32142e676f6f676c652e70726f746f6275662e416e79520764657461696c73620670726f746f33".bytes()).unwrap(), List[String.from("google.rpc.Status")])
 }
 
 /// The descriptors of this file and of what it imports (imports first), added to `out` unless a file of that name is there already.
-pub fn add_descs(inout out: List[proto.FileDesc]) {
+fn add_descs(inout out: List[proto.FileDesc]) {
     google_protobuf_any.add_descs(inout out)
     let me = file_desc()
     for x in out.copy() {

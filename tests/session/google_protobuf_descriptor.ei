@@ -4,10 +4,10 @@ import std.serialization
 import proto
 
 /// This file's messages (and its imports') added to `r`.
-pub fn add_to(inout r: proto.Registry) {
+fn add_to(inout r: proto.Registry) {
 }
 
-pub fn registry() -> proto.Registry {
+fn registry() -> proto.Registry {
     let mut r = proto.registry()
     add_to(inout r)
     r

@@ -9,7 +9,7 @@ import (
 
 // printProto writes a FileDescriptorProto as .proto source: what the parser needs, not every option.
 func printProto(f *descriptorpb.FileDescriptorProto) {
-	fmt.Printf("// %s, written from the descriptor protobuf-go %s carries (tests/conformance/go, `oracle print`).\n", f.GetName(), "1.35.2")
+	fmt.Printf("// %s, written from the descriptor protobuf-go %s carries (tests/conformance/go, `reference print`).\n", f.GetName(), "1.35.2")
 	fmt.Printf("// The original is protobuf's src/%s (Copyright 2008 Google Inc., BSD license).\n\n", f.GetName())
 	syntax := f.GetSyntax()
 	if syntax == "" {

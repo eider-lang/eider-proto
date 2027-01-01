@@ -9,33 +9,33 @@ import std.bytes
 import proto
 import proto.parser
 
-fn put_str(inout out: List[u8], num: u32, s: String) {
+private fn put_str(inout out: List[u8], num: u32, s: String) {
     proto.put_tag(inout out, num, proto.WT_LEN)
     let b = s.bytes()
     proto.put_varint(inout out, b.len() as u64)
     out.extend(b)
 }
 
-fn put_msg(inout out: List[u8], num: u32, m: List[u8]) {
+private fn put_msg(inout out: List[u8], num: u32, m: List[u8]) {
     proto.put_tag(inout out, num, proto.WT_LEN)
     proto.put_varint(inout out, m.len() as u64)
     out.extend(m)
 }
 
-fn put_int(inout out: List[u8], num: u32, v: i64) {
+private fn put_int(inout out: List[u8], num: u32, v: i64) {
     proto.put_tag(inout out, num, proto.WT_VARINT)
     proto.put_varint(inout out, proto.bits64(v))
 }
 
-fn put_bool(inout out: List[u8], num: u32, v: bool) {
+private fn put_bool(inout out: List[u8], num: u32, v: bool) {
     proto.put_tag(inout out, num, proto.WT_VARINT)
     out.push(if v { 1 } else { 0 })
 }
 
 /// What the generator knows about a type name: whether it is an enum, and its full name (no leading dot).
-pub type Resolved = { is_enum: bool, full: String }
+type Resolved = { is_enum: bool, full: String }
 
-fn scalar_type(t: String) -> i32 {
+private fn scalar_type(t: String) -> i32 {
     if t == String.from("double") { return 1 }
     if t == String.from("float") { return 2 }
     if t == String.from("int64") { return 3 }
@@ -55,7 +55,7 @@ fn scalar_type(t: String) -> i32 {
 }
 
 /// `foo_bar` as `fooBar` (protoc's json_name).
-fn json_name(n: String) -> String {
+private fn json_name(n: String) -> String {
     let b = n.bytes()
     let mut out: List[u8] = List.new()
     let mut up = false
@@ -72,23 +72,23 @@ fn json_name(n: String) -> String {
     String.from_bytes(out).unwrap()
 }
 
-fn camel(n: String) -> String {
+private fn camel(n: String) -> String {
     let j = json_name(n).bytes()
     let mut out = j.copy()
     if out.len() > 0 && out[0] >= 97 && out[0] <= 122 { out[0] = out[0] - 32 }
     String.from_bytes(out).unwrap()
 }
 
-fn dotted(full: String) -> String {
+private fn dotted(full: String) -> String {
     let mut s = String.from(".")
     s.append(full)
     s
 }
 
-pub type Rs = fn(String, String) -> Option[Resolved]
+type Rs = fn(String, String) -> Option[Resolved]
 
 /// One field: `scope` is the full name of the message it is in (for resolving its type).
-fn field_desc(f: parser.Field, scope: String, rs: Rs, oneof_index: i64, proto3_optional: bool) -> Result[List[u8], String] {
+private fn field_desc(f: parser.Field, scope: String, rs: Rs, oneof_index: i64, proto3_optional: bool) -> Result[List[u8], String] {
     let mut out: List[u8] = List.new()
     put_str(inout out, 1, f.name.copy())
     put_int(inout out, 3, f.num as i64)
@@ -115,7 +115,7 @@ fn field_desc(f: parser.Field, scope: String, rs: Rs, oneof_index: i64, proto3_o
     Ok(out)
 }
 
-fn message_desc(m: parser.Message, scope: String, rs: Rs) -> Result[List[u8], String] {
+private fn message_desc(m: parser.Message, scope: String, rs: Rs) -> Result[List[u8], String] {
     let full = if scope.len() > 0 { let mut x = scope.copy(); x.push_str("."); x.append(m.name.copy()); x } else { m.name.copy() }
     let mut out: List[u8] = List.new()
     put_str(inout out, 1, m.name.copy())
@@ -181,7 +181,7 @@ fn message_desc(m: parser.Message, scope: String, rs: Rs) -> Result[List[u8], St
     Ok(out)
 }
 
-fn enum_desc(e: parser.Enum) -> List[u8] {
+private fn enum_desc(e: parser.Enum) -> List[u8] {
     let mut out: List[u8] = List.new()
     put_str(inout out, 1, e.name.copy())
     for v in e.values {
@@ -194,7 +194,7 @@ fn enum_desc(e: parser.Enum) -> List[u8] {
 }
 
 /// The serialized FileDescriptorProto of `f`; `rs(type name, scope)` says what a type name in a message of full name `scope` refers to.
-pub fn file_descriptor(f: parser.File, rs: Rs) -> Result[List[u8], String] {
+fn file_descriptor(f: parser.File, rs: Rs) -> Result[List[u8], String] {
     let mut out: List[u8] = List.new()
     put_str(inout out, 1, f.path.copy())
     if f.package.len() > 0 { put_str(inout out, 2, f.package.copy()) }
@@ -225,7 +225,7 @@ pub fn file_descriptor(f: parser.File, rs: Rs) -> Result[List[u8], String] {
     Ok(out)
 }
 
-fn cat(a: String, b: String) -> String {
+private fn cat(a: String, b: String) -> String {
     let mut l = a.copy()
     l.append(b)
     l

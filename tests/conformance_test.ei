@@ -17,12 +17,12 @@
 // `nul` when the record type cannot hold the message: a `string` with U+0000 is valid protobuf, and an Eider `String`
 // cannot contain one, so `decode[T]` is an `Err` there (`decode_value` reads it).
 //
-// With the arguments `emit <cases>` it prints the file instead, from cases made by the oracle
-// (`oracle gen`): the first three columns as they are and Eider's re-encoding as the fourth.
+// With the arguments `emit <cases>` it prints the file instead, from cases made by the reference
+// (`reference gen`): the first three columns as they are and Eider's re-encoding as the fourth.
 //
-// With `json <file>` (lines of `<name> x<input> x<the reference's ProtoJSON of it>`, from `oracle json`) it prints
+// With `json <file>` (lines of `<name> x<input> x<the reference's ProtoJSON of it>`, from `reference json`) it prints
 // each line with two more columns: Eider's ProtoJSON of the input, and the wire form Eider reads from the
-// reference's JSON (`-`: refused). `oracle jsoncheck` reads them; nothing of this is recorded.
+// reference's JSON (`-`: refused). `reference jsoncheck` reads them; nothing of this is recorded.
 
 import std.bytes
 import std.env

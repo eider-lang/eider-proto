@@ -1,4 +1,4 @@
-// google/protobuf/test_messages_proto3.proto, written from the descriptor protobuf-go 1.35.2 carries (tests/conformance/go, `oracle print`).
+// google/protobuf/test_messages_proto3.proto, written from the descriptor protobuf-go 1.35.2 carries (tests/conformance/go, `reference print`).
 // The original is protobuf's src/google/protobuf/test_messages_proto3.proto (Copyright 2008 Google Inc., BSD license).
 
 syntax = "proto3";

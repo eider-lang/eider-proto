@@ -13,10 +13,10 @@ import proto
 import proto.protojson
 import proto.reflect
 
-const DESC3: str = comptime embed("../../tests/conformance/test_messages_proto3.desc.hex")
-const DESC2: str = comptime embed("../../tests/conformance/test_messages_proto2.desc.hex")
+private const DESC3: str = comptime embed("../../tests/conformance/test_messages_proto3.desc.hex")
+private const DESC2: str = comptime embed("../../tests/conformance/test_messages_proto2.desc.hex")
 
-fn unhex(t: str) -> List[u8] {
+private fn unhex(t: str) -> List[u8] {
     let mut h: List[u8] = List.new()
     for c in t.bytes() {
         if c > 32 { h.push(c) }
@@ -25,7 +25,7 @@ fn unhex(t: str) -> List[u8] {
 }
 
 /// conformance.proto's request, as far as it is read here.
-pub fn request_registry() -> proto.Registry {
+fn request_registry() -> proto.Registry {
     let mut r = proto.registry()
     r.add(proto.message("conformance.ConformanceRequest")
         .oneof("payload", List[proto.member(1, "protobuf_payload", proto.BYTES, ""), proto.member(2, "json_payload", proto.BYTES, ""),
@@ -36,7 +36,7 @@ pub fn request_registry() -> proto.Registry {
 }
 
 /// A response with the one field `num` (a string or bytes).
-fn response(num: u32, data: List[u8]) -> List[u8] {
+private fn response(num: u32, data: List[u8]) -> List[u8] {
     let mut out: List[u8] = List.new()
     proto.put_tag(inout out, num, proto.WT_LEN)
     proto.put_varint(inout out, data.len() as u64)
@@ -44,14 +44,14 @@ fn response(num: u32, data: List[u8]) -> List[u8] {
     out
 }
 
-const PARSE_ERROR: u32 = 1
-const SERIALIZE_ERROR: u32 = 6
-const PROTOBUF_PAYLOAD: u32 = 3
-const JSON_PAYLOAD: u32 = 4
-const SKIPPED: u32 = 5
+private const PARSE_ERROR: u32 = 1
+private const SERIALIZE_ERROR: u32 = 6
+private const PROTOBUF_PAYLOAD: u32 = 3
+private const JSON_PAYLOAD: u32 = 4
+private const SKIPPED: u32 = 5
 
 /// The ConformanceResponse (serialized) to the serialized ConformanceRequest `req`.
-pub fn answer(creg: proto.Registry, s: reflect.Loaded, req: List[u8]) -> List[u8] {
+fn answer(creg: proto.Registry, s: reflect.Loaded, req: List[u8]) -> List[u8] {
     let r = match proto.decode_value(creg, "conformance.ConformanceRequest", req) {
         Ok(x) => x
         Err(e) => { return response(PARSE_ERROR, serialization.error_text(e)) }
@@ -118,7 +118,7 @@ pub fn answer(creg: proto.Registry, s: reflect.Loaded, req: List[u8]) -> List[u8
 }
 
 /// The schema of the two test messages and of the well-known types, from the descriptors.
-pub fn schema() -> reflect.Loaded {
+fn schema() -> reflect.Loaded {
     let mut reg = proto.registry()
     let mut ex = proto.extra()
     reflect.add_well_known(inout reg, inout ex).unwrap()

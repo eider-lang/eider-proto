@@ -4,33 +4,33 @@ import std.serialization
 import proto
 
 @[derive(Serialize, Deserialize)]
-pub type CredentialsRequest = {
+type CredentialsRequest = {
     host: String,
     @[serialization(default)] unknown_fields: serialization.Bytes,
 }
 
-pub fn encode_credentials_request(reg: proto.Registry, x: CredentialsRequest) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.filesync.v1.CredentialsRequest", x) }
+fn encode_credentials_request(reg: proto.Registry, x: CredentialsRequest) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.filesync.v1.CredentialsRequest", x) }
 
-pub fn decode_credentials_request(reg: proto.Registry, b: List[u8]) -> Result[CredentialsRequest, serialization.Error] { proto.decode[CredentialsRequest](reg, "moby.filesync.v1.CredentialsRequest", b) }
+fn decode_credentials_request(reg: proto.Registry, b: List[u8]) -> Result[CredentialsRequest, serialization.Error] { proto.decode[CredentialsRequest](reg, "moby.filesync.v1.CredentialsRequest", b) }
 
-fn reg_credentials_request(inout r: proto.Registry) {
+private fn reg_credentials_request(inout r: proto.Registry) {
     let mut m = proto.message("moby.filesync.v1.CredentialsRequest")
     m = m.field(1, "host", proto.STRING)
     r.add(m)
 }
 
 @[derive(Serialize, Deserialize)]
-pub type CredentialsResponse = {
+type CredentialsResponse = {
     username: String,
     secret: String,
     @[serialization(default)] unknown_fields: serialization.Bytes,
 }
 
-pub fn encode_credentials_response(reg: proto.Registry, x: CredentialsResponse) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.filesync.v1.CredentialsResponse", x) }
+fn encode_credentials_response(reg: proto.Registry, x: CredentialsResponse) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.filesync.v1.CredentialsResponse", x) }
 
-pub fn decode_credentials_response(reg: proto.Registry, b: List[u8]) -> Result[CredentialsResponse, serialization.Error] { proto.decode[CredentialsResponse](reg, "moby.filesync.v1.CredentialsResponse", b) }
+fn decode_credentials_response(reg: proto.Registry, b: List[u8]) -> Result[CredentialsResponse, serialization.Error] { proto.decode[CredentialsResponse](reg, "moby.filesync.v1.CredentialsResponse", b) }
 
-fn reg_credentials_response(inout r: proto.Registry) {
+private fn reg_credentials_response(inout r: proto.Registry) {
     let mut m = proto.message("moby.filesync.v1.CredentialsResponse")
     m = m.field(1, "username", proto.STRING)
     m = m.field(2, "secret", proto.STRING)
@@ -38,7 +38,7 @@ fn reg_credentials_response(inout r: proto.Registry) {
 }
 
 @[derive(Serialize, Deserialize)]
-pub type FetchTokenRequest = {
+type FetchTokenRequest = {
     client_id: String,
     host: String,
     realm: String,
@@ -47,11 +47,11 @@ pub type FetchTokenRequest = {
     @[serialization(default)] unknown_fields: serialization.Bytes,
 }
 
-pub fn encode_fetch_token_request(reg: proto.Registry, x: FetchTokenRequest) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.filesync.v1.FetchTokenRequest", x) }
+fn encode_fetch_token_request(reg: proto.Registry, x: FetchTokenRequest) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.filesync.v1.FetchTokenRequest", x) }
 
-pub fn decode_fetch_token_request(reg: proto.Registry, b: List[u8]) -> Result[FetchTokenRequest, serialization.Error] { proto.decode[FetchTokenRequest](reg, "moby.filesync.v1.FetchTokenRequest", b) }
+fn decode_fetch_token_request(reg: proto.Registry, b: List[u8]) -> Result[FetchTokenRequest, serialization.Error] { proto.decode[FetchTokenRequest](reg, "moby.filesync.v1.FetchTokenRequest", b) }
 
-fn reg_fetch_token_request(inout r: proto.Registry) {
+private fn reg_fetch_token_request(inout r: proto.Registry) {
     let mut m = proto.message("moby.filesync.v1.FetchTokenRequest")
     m = m.field(1, "client_id", proto.STRING)
     m = m.field(2, "host", proto.STRING)
@@ -62,18 +62,18 @@ fn reg_fetch_token_request(inout r: proto.Registry) {
 }
 
 @[derive(Serialize, Deserialize)]
-pub type FetchTokenResponse = {
+type FetchTokenResponse = {
     token: String,
     expires_in: i64,
     issued_at: i64,
     @[serialization(default)] unknown_fields: serialization.Bytes,
 }
 
-pub fn encode_fetch_token_response(reg: proto.Registry, x: FetchTokenResponse) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.filesync.v1.FetchTokenResponse", x) }
+fn encode_fetch_token_response(reg: proto.Registry, x: FetchTokenResponse) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.filesync.v1.FetchTokenResponse", x) }
 
-pub fn decode_fetch_token_response(reg: proto.Registry, b: List[u8]) -> Result[FetchTokenResponse, serialization.Error] { proto.decode[FetchTokenResponse](reg, "moby.filesync.v1.FetchTokenResponse", b) }
+fn decode_fetch_token_response(reg: proto.Registry, b: List[u8]) -> Result[FetchTokenResponse, serialization.Error] { proto.decode[FetchTokenResponse](reg, "moby.filesync.v1.FetchTokenResponse", b) }
 
-fn reg_fetch_token_response(inout r: proto.Registry) {
+private fn reg_fetch_token_response(inout r: proto.Registry) {
     let mut m = proto.message("moby.filesync.v1.FetchTokenResponse")
     m = m.field(1, "token", proto.STRING)
     m = m.field(2, "expires_in", proto.INT64)
@@ -82,17 +82,17 @@ fn reg_fetch_token_response(inout r: proto.Registry) {
 }
 
 @[derive(Serialize, Deserialize)]
-pub type GetTokenAuthorityRequest = {
+type GetTokenAuthorityRequest = {
     host: String,
     salt: serialization.Bytes,
     @[serialization(default)] unknown_fields: serialization.Bytes,
 }
 
-pub fn encode_get_token_authority_request(reg: proto.Registry, x: GetTokenAuthorityRequest) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.filesync.v1.GetTokenAuthorityRequest", x) }
+fn encode_get_token_authority_request(reg: proto.Registry, x: GetTokenAuthorityRequest) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.filesync.v1.GetTokenAuthorityRequest", x) }
 
-pub fn decode_get_token_authority_request(reg: proto.Registry, b: List[u8]) -> Result[GetTokenAuthorityRequest, serialization.Error] { proto.decode[GetTokenAuthorityRequest](reg, "moby.filesync.v1.GetTokenAuthorityRequest", b) }
+fn decode_get_token_authority_request(reg: proto.Registry, b: List[u8]) -> Result[GetTokenAuthorityRequest, serialization.Error] { proto.decode[GetTokenAuthorityRequest](reg, "moby.filesync.v1.GetTokenAuthorityRequest", b) }
 
-fn reg_get_token_authority_request(inout r: proto.Registry) {
+private fn reg_get_token_authority_request(inout r: proto.Registry) {
     let mut m = proto.message("moby.filesync.v1.GetTokenAuthorityRequest")
     m = m.field(1, "host", proto.STRING)
     m = m.field(2, "salt", proto.BYTES)
@@ -100,34 +100,34 @@ fn reg_get_token_authority_request(inout r: proto.Registry) {
 }
 
 @[derive(Serialize, Deserialize)]
-pub type GetTokenAuthorityResponse = {
+type GetTokenAuthorityResponse = {
     public_key: serialization.Bytes,
     @[serialization(default)] unknown_fields: serialization.Bytes,
 }
 
-pub fn encode_get_token_authority_response(reg: proto.Registry, x: GetTokenAuthorityResponse) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.filesync.v1.GetTokenAuthorityResponse", x) }
+fn encode_get_token_authority_response(reg: proto.Registry, x: GetTokenAuthorityResponse) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.filesync.v1.GetTokenAuthorityResponse", x) }
 
-pub fn decode_get_token_authority_response(reg: proto.Registry, b: List[u8]) -> Result[GetTokenAuthorityResponse, serialization.Error] { proto.decode[GetTokenAuthorityResponse](reg, "moby.filesync.v1.GetTokenAuthorityResponse", b) }
+fn decode_get_token_authority_response(reg: proto.Registry, b: List[u8]) -> Result[GetTokenAuthorityResponse, serialization.Error] { proto.decode[GetTokenAuthorityResponse](reg, "moby.filesync.v1.GetTokenAuthorityResponse", b) }
 
-fn reg_get_token_authority_response(inout r: proto.Registry) {
+private fn reg_get_token_authority_response(inout r: proto.Registry) {
     let mut m = proto.message("moby.filesync.v1.GetTokenAuthorityResponse")
     m = m.field(1, "public_key", proto.BYTES)
     r.add(m)
 }
 
 @[derive(Serialize, Deserialize)]
-pub type VerifyTokenAuthorityRequest = {
+type VerifyTokenAuthorityRequest = {
     host: String,
     payload: serialization.Bytes,
     salt: serialization.Bytes,
     @[serialization(default)] unknown_fields: serialization.Bytes,
 }
 
-pub fn encode_verify_token_authority_request(reg: proto.Registry, x: VerifyTokenAuthorityRequest) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.filesync.v1.VerifyTokenAuthorityRequest", x) }
+fn encode_verify_token_authority_request(reg: proto.Registry, x: VerifyTokenAuthorityRequest) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.filesync.v1.VerifyTokenAuthorityRequest", x) }
 
-pub fn decode_verify_token_authority_request(reg: proto.Registry, b: List[u8]) -> Result[VerifyTokenAuthorityRequest, serialization.Error] { proto.decode[VerifyTokenAuthorityRequest](reg, "moby.filesync.v1.VerifyTokenAuthorityRequest", b) }
+fn decode_verify_token_authority_request(reg: proto.Registry, b: List[u8]) -> Result[VerifyTokenAuthorityRequest, serialization.Error] { proto.decode[VerifyTokenAuthorityRequest](reg, "moby.filesync.v1.VerifyTokenAuthorityRequest", b) }
 
-fn reg_verify_token_authority_request(inout r: proto.Registry) {
+private fn reg_verify_token_authority_request(inout r: proto.Registry) {
     let mut m = proto.message("moby.filesync.v1.VerifyTokenAuthorityRequest")
     m = m.field(1, "host", proto.STRING)
     m = m.field(2, "payload", proto.BYTES)
@@ -136,23 +136,23 @@ fn reg_verify_token_authority_request(inout r: proto.Registry) {
 }
 
 @[derive(Serialize, Deserialize)]
-pub type VerifyTokenAuthorityResponse = {
+type VerifyTokenAuthorityResponse = {
     signed: serialization.Bytes,
     @[serialization(default)] unknown_fields: serialization.Bytes,
 }
 
-pub fn encode_verify_token_authority_response(reg: proto.Registry, x: VerifyTokenAuthorityResponse) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.filesync.v1.VerifyTokenAuthorityResponse", x) }
+fn encode_verify_token_authority_response(reg: proto.Registry, x: VerifyTokenAuthorityResponse) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.filesync.v1.VerifyTokenAuthorityResponse", x) }
 
-pub fn decode_verify_token_authority_response(reg: proto.Registry, b: List[u8]) -> Result[VerifyTokenAuthorityResponse, serialization.Error] { proto.decode[VerifyTokenAuthorityResponse](reg, "moby.filesync.v1.VerifyTokenAuthorityResponse", b) }
+fn decode_verify_token_authority_response(reg: proto.Registry, b: List[u8]) -> Result[VerifyTokenAuthorityResponse, serialization.Error] { proto.decode[VerifyTokenAuthorityResponse](reg, "moby.filesync.v1.VerifyTokenAuthorityResponse", b) }
 
-fn reg_verify_token_authority_response(inout r: proto.Registry) {
+private fn reg_verify_token_authority_response(inout r: proto.Registry) {
     let mut m = proto.message("moby.filesync.v1.VerifyTokenAuthorityResponse")
     m = m.field(1, "signed", proto.BYTES)
     r.add(m)
 }
 
 /// This file's messages (and its imports') added to `r`.
-pub fn add_to(inout r: proto.Registry) {
+fn add_to(inout r: proto.Registry) {
     reg_credentials_request(inout r)
     reg_credentials_response(inout r)
     reg_fetch_token_request(inout r)
@@ -163,7 +163,7 @@ pub fn add_to(inout r: proto.Registry) {
     reg_verify_token_authority_response(inout r)
 }
 
-pub fn registry() -> proto.Registry {
+fn registry() -> proto.Registry {
     let mut r = proto.registry()
     add_to(inout r)
     r

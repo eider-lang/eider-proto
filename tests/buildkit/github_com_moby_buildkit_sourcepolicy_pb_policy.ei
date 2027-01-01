@@ -5,18 +5,18 @@ import std.serialization
 import proto
 
 @[derive(Serialize, Deserialize)]
-pub type Rule = {
+type Rule = {
     action: i32,
     selector: Option[Selector],
     updates: Option[Update],
     @[serialization(default)] unknown_fields: serialization.Bytes,
 }
 
-pub fn encode_rule(reg: proto.Registry, x: Rule) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.sourcepolicy.Rule", x) }
+fn encode_rule(reg: proto.Registry, x: Rule) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.sourcepolicy.Rule", x) }
 
-pub fn decode_rule(reg: proto.Registry, b: List[u8]) -> Result[Rule, serialization.Error] { proto.decode[Rule](reg, "moby.buildkit.v1.sourcepolicy.Rule", b) }
+fn decode_rule(reg: proto.Registry, b: List[u8]) -> Result[Rule, serialization.Error] { proto.decode[Rule](reg, "moby.buildkit.v1.sourcepolicy.Rule", b) }
 
-fn reg_rule(inout r: proto.Registry) {
+private fn reg_rule(inout r: proto.Registry) {
     let mut m = proto.message("moby.buildkit.v1.sourcepolicy.Rule")
     m = m.field(1, "action", proto.ENUM)
     m = m.message_field(2, "selector", "moby.buildkit.v1.sourcepolicy.Selector")
@@ -25,17 +25,17 @@ fn reg_rule(inout r: proto.Registry) {
 }
 
 @[derive(Serialize, Deserialize)]
-pub type Update = {
+type Update = {
     identifier: String,
     attrs: Map[String, String],
     @[serialization(default)] unknown_fields: serialization.Bytes,
 }
 
-pub fn encode_update(reg: proto.Registry, x: Update) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.sourcepolicy.Update", x) }
+fn encode_update(reg: proto.Registry, x: Update) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.sourcepolicy.Update", x) }
 
-pub fn decode_update(reg: proto.Registry, b: List[u8]) -> Result[Update, serialization.Error] { proto.decode[Update](reg, "moby.buildkit.v1.sourcepolicy.Update", b) }
+fn decode_update(reg: proto.Registry, b: List[u8]) -> Result[Update, serialization.Error] { proto.decode[Update](reg, "moby.buildkit.v1.sourcepolicy.Update", b) }
 
-fn reg_update(inout r: proto.Registry) {
+private fn reg_update(inout r: proto.Registry) {
     let mut m = proto.message("moby.buildkit.v1.sourcepolicy.Update")
     m = m.field(1, "identifier", proto.STRING)
     m = m.map(2, "attrs", proto.STRING, proto.STRING, "")
@@ -43,18 +43,18 @@ fn reg_update(inout r: proto.Registry) {
 }
 
 @[derive(Serialize, Deserialize)]
-pub type Selector = {
+type Selector = {
     identifier: String,
     match_type: i32,
     constraints: List[AttrConstraint],
     @[serialization(default)] unknown_fields: serialization.Bytes,
 }
 
-pub fn encode_selector(reg: proto.Registry, x: Selector) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.sourcepolicy.Selector", x) }
+fn encode_selector(reg: proto.Registry, x: Selector) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.sourcepolicy.Selector", x) }
 
-pub fn decode_selector(reg: proto.Registry, b: List[u8]) -> Result[Selector, serialization.Error] { proto.decode[Selector](reg, "moby.buildkit.v1.sourcepolicy.Selector", b) }
+fn decode_selector(reg: proto.Registry, b: List[u8]) -> Result[Selector, serialization.Error] { proto.decode[Selector](reg, "moby.buildkit.v1.sourcepolicy.Selector", b) }
 
-fn reg_selector(inout r: proto.Registry) {
+private fn reg_selector(inout r: proto.Registry) {
     let mut m = proto.message("moby.buildkit.v1.sourcepolicy.Selector")
     m = m.field(1, "identifier", proto.STRING)
     m = m.field(2, "match_type", proto.ENUM)
@@ -63,18 +63,18 @@ fn reg_selector(inout r: proto.Registry) {
 }
 
 @[derive(Serialize, Deserialize)]
-pub type AttrConstraint = {
+type AttrConstraint = {
     key: String,
     value: String,
     condition: i32,
     @[serialization(default)] unknown_fields: serialization.Bytes,
 }
 
-pub fn encode_attr_constraint(reg: proto.Registry, x: AttrConstraint) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.sourcepolicy.AttrConstraint", x) }
+fn encode_attr_constraint(reg: proto.Registry, x: AttrConstraint) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.sourcepolicy.AttrConstraint", x) }
 
-pub fn decode_attr_constraint(reg: proto.Registry, b: List[u8]) -> Result[AttrConstraint, serialization.Error] { proto.decode[AttrConstraint](reg, "moby.buildkit.v1.sourcepolicy.AttrConstraint", b) }
+fn decode_attr_constraint(reg: proto.Registry, b: List[u8]) -> Result[AttrConstraint, serialization.Error] { proto.decode[AttrConstraint](reg, "moby.buildkit.v1.sourcepolicy.AttrConstraint", b) }
 
-fn reg_attr_constraint(inout r: proto.Registry) {
+private fn reg_attr_constraint(inout r: proto.Registry) {
     let mut m = proto.message("moby.buildkit.v1.sourcepolicy.AttrConstraint")
     m = m.field(1, "key", proto.STRING)
     m = m.field(2, "value", proto.STRING)
@@ -83,26 +83,26 @@ fn reg_attr_constraint(inout r: proto.Registry) {
 }
 
 @[derive(Serialize, Deserialize)]
-pub type Policy = {
+type Policy = {
     version: i64,
     rules: List[Rule],
     @[serialization(default)] unknown_fields: serialization.Bytes,
 }
 
-pub fn encode_policy(reg: proto.Registry, x: Policy) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.sourcepolicy.Policy", x) }
+fn encode_policy(reg: proto.Registry, x: Policy) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.buildkit.v1.sourcepolicy.Policy", x) }
 
-pub fn decode_policy(reg: proto.Registry, b: List[u8]) -> Result[Policy, serialization.Error] { proto.decode[Policy](reg, "moby.buildkit.v1.sourcepolicy.Policy", b) }
+fn decode_policy(reg: proto.Registry, b: List[u8]) -> Result[Policy, serialization.Error] { proto.decode[Policy](reg, "moby.buildkit.v1.sourcepolicy.Policy", b) }
 
-fn reg_policy(inout r: proto.Registry) {
+private fn reg_policy(inout r: proto.Registry) {
     let mut m = proto.message("moby.buildkit.v1.sourcepolicy.Policy")
     m = m.field(1, "version", proto.INT64)
     m = m.repeated_message(2, "rules", "moby.buildkit.v1.sourcepolicy.Rule")
     r.add(m)
 }
 
-pub type PolicyAction = | ALLOW | DENY | CONVERT
+type PolicyAction = | ALLOW | DENY | CONVERT
 
-pub fn policy_action_num(x: PolicyAction) -> i32 {
+fn policy_action_num(x: PolicyAction) -> i32 {
     match x {
         ALLOW => 0
         DENY => 1
@@ -110,20 +110,20 @@ pub fn policy_action_num(x: PolicyAction) -> i32 {
     }
 }
 
-pub fn policy_action_from(n: i32) -> Option[PolicyAction] {
+fn policy_action_from(n: i32) -> Option[PolicyAction] {
     if n == 0 { return Some(ALLOW) }
     if n == 1 { return Some(DENY) }
     if n == 2 { return Some(CONVERT) }
     None
 }
 
-pub const PolicyAction_ALLOW: i32 = 0
-pub const PolicyAction_DENY: i32 = 1
-pub const PolicyAction_CONVERT: i32 = 2
+const PolicyAction_ALLOW: i32 = 0
+const PolicyAction_DENY: i32 = 1
+const PolicyAction_CONVERT: i32 = 2
 
-pub type AttrMatch = | EQUAL | NOTEQUAL | MATCHES
+type AttrMatch = | EQUAL | NOTEQUAL | MATCHES
 
-pub fn attr_match_num(x: AttrMatch) -> i32 {
+fn attr_match_num(x: AttrMatch) -> i32 {
     match x {
         EQUAL => 0
         NOTEQUAL => 1
@@ -131,20 +131,20 @@ pub fn attr_match_num(x: AttrMatch) -> i32 {
     }
 }
 
-pub fn attr_match_from(n: i32) -> Option[AttrMatch] {
+fn attr_match_from(n: i32) -> Option[AttrMatch] {
     if n == 0 { return Some(EQUAL) }
     if n == 1 { return Some(NOTEQUAL) }
     if n == 2 { return Some(MATCHES) }
     None
 }
 
-pub const AttrMatch_EQUAL: i32 = 0
-pub const AttrMatch_NOTEQUAL: i32 = 1
-pub const AttrMatch_MATCHES: i32 = 2
+const AttrMatch_EQUAL: i32 = 0
+const AttrMatch_NOTEQUAL: i32 = 1
+const AttrMatch_MATCHES: i32 = 2
 
-pub type MatchType = | WILDCARD | EXACT | REGEX
+type MatchType = | WILDCARD | EXACT | REGEX
 
-pub fn match_type_num(x: MatchType) -> i32 {
+fn match_type_num(x: MatchType) -> i32 {
     match x {
         WILDCARD => 0
         EXACT => 1
@@ -152,19 +152,19 @@ pub fn match_type_num(x: MatchType) -> i32 {
     }
 }
 
-pub fn match_type_from(n: i32) -> Option[MatchType] {
+fn match_type_from(n: i32) -> Option[MatchType] {
     if n == 0 { return Some(WILDCARD) }
     if n == 1 { return Some(EXACT) }
     if n == 2 { return Some(REGEX) }
     None
 }
 
-pub const MatchType_WILDCARD: i32 = 0
-pub const MatchType_EXACT: i32 = 1
-pub const MatchType_REGEX: i32 = 2
+const MatchType_WILDCARD: i32 = 0
+const MatchType_EXACT: i32 = 1
+const MatchType_REGEX: i32 = 2
 
 /// This file's messages (and its imports') added to `r`.
-pub fn add_to(inout r: proto.Registry) {
+fn add_to(inout r: proto.Registry) {
     reg_rule(inout r)
     reg_update(inout r)
     reg_selector(inout r)
@@ -172,19 +172,19 @@ pub fn add_to(inout r: proto.Registry) {
     reg_policy(inout r)
 }
 
-pub fn registry() -> proto.Registry {
+fn registry() -> proto.Registry {
     let mut r = proto.registry()
     add_to(inout r)
     r
 }
 
 /// This file's descriptor (a serialized FileDescriptorProto), for server reflection (eider-rpc).
-pub fn file_desc() -> proto.FileDesc {
+fn file_desc() -> proto.FileDesc {
     proto.FileDesc(String.from("github.com/moby/buildkit/sourcepolicy/pb/policy.proto"), List[], encoding.unhex("0a356769746875622e636f6d2f6d6f62792f6275696c646b69742f736f75726365706f6c6963792f70622f706f6c6963792e70726f746f121d6d6f62792e6275696c646b69742e76312e736f75726365706f6c69637922d1010a0452756c6512430a06616374696f6e18012001280e322b2e6d6f62792e6275696c646b69742e76312e736f75726365706f6c6963792e506f6c696379416374696f6e5206616374696f6e12430a0873656c6563746f7218022001280b32272e6d6f62792e6275696c646b69742e76312e736f75726365706f6c6963792e53656c6563746f72520873656c6563746f72123f0a077570646174657318032001280b32252e6d6f62792e6275696c646b69742e76312e736f75726365706f6c6963792e55706461746552077570646174657322aa010a06557064617465121e0a0a6964656e746966696572180120012809520a6964656e74696669657212460a05617474727318022003280b32302e6d6f62792e6275696c646b69742e76312e736f75726365706f6c6963792e5570646174652e4174747273456e747279520561747472731a380a0a4174747273456e74727912100a036b657918012001280952036b657912140a0576616c7565180220012809520576616c75653a02380122c4010a0853656c6563746f72121e0a0a6964656e746966696572180120012809520a6964656e74696669657212470a0a6d617463685f7479706518022001280e32282e6d6f62792e6275696c646b69742e76312e736f75726365706f6c6963792e4d617463685479706552096d6174636854797065124f0a0b636f6e73747261696e747318032003280b322d2e6d6f62792e6275696c646b69742e76312e736f75726365706f6c6963792e41747472436f6e73747261696e74520b636f6e73747261696e74732280010a0e41747472436f6e73747261696e7412100a036b657918012001280952036b657912140a0576616c7565180220012809520576616c756512460a09636f6e646974696f6e18032001280e32282e6d6f62792e6275696c646b69742e76312e736f75726365706f6c6963792e417474724d617463685209636f6e646974696f6e225d0a06506f6c69637912180a0776657273696f6e180120012803520776657273696f6e12390a0572756c657318022003280b32232e6d6f62792e6275696c646b69742e76312e736f75726365706f6c6963792e52756c65520572756c65732a300a0c506f6c696379416374696f6e12090a05414c4c4f57100012080a0444454e591001120b0a07434f4e5645525410022a310a09417474724d6174636812090a05455155414c1000120c0a084e4f54455155414c1001120b0a074d41544348455310022a2f0a094d6174636854797065120c0a0857494c4443415244100012090a054558414354100112090a0552454745581002620670726f746f33".bytes()).unwrap(), List[String.from("moby.buildkit.v1.sourcepolicy.PolicyAction"), String.from("moby.buildkit.v1.sourcepolicy.AttrMatch"), String.from("moby.buildkit.v1.sourcepolicy.MatchType"), String.from("moby.buildkit.v1.sourcepolicy.Rule"), String.from("moby.buildkit.v1.sourcepolicy.Update"), String.from("moby.buildkit.v1.sourcepolicy.Selector"), String.from("moby.buildkit.v1.sourcepolicy.AttrConstraint"), String.from("moby.buildkit.v1.sourcepolicy.Policy")])
 }
 
 /// The descriptors of this file and of what it imports (imports first), added to `out` unless a file of that name is there already.
-pub fn add_descs(inout out: List[proto.FileDesc]) {
+fn add_descs(inout out: List[proto.FileDesc]) {
     let me = file_desc()
     for x in out.copy() {
         if x.name == me.name { return }

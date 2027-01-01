@@ -4,17 +4,17 @@ import std.serialization
 import proto
 
 @[derive(Serialize, Deserialize)]
-pub type FindExportersRequest = {
+type FindExportersRequest = {
     metadata: Map[String, serialization.Bytes],
     refs: List[String],
     @[serialization(default)] unknown_fields: serialization.Bytes,
 }
 
-pub fn encode_find_exporters_request(reg: proto.Registry, x: FindExportersRequest) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.exporter.v1.FindExportersRequest", x) }
+fn encode_find_exporters_request(reg: proto.Registry, x: FindExportersRequest) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.exporter.v1.FindExportersRequest", x) }
 
-pub fn decode_find_exporters_request(reg: proto.Registry, b: List[u8]) -> Result[FindExportersRequest, serialization.Error] { proto.decode[FindExportersRequest](reg, "moby.exporter.v1.FindExportersRequest", b) }
+fn decode_find_exporters_request(reg: proto.Registry, b: List[u8]) -> Result[FindExportersRequest, serialization.Error] { proto.decode[FindExportersRequest](reg, "moby.exporter.v1.FindExportersRequest", b) }
 
-fn reg_find_exporters_request(inout r: proto.Registry) {
+private fn reg_find_exporters_request(inout r: proto.Registry) {
     let mut m = proto.message("moby.exporter.v1.FindExportersRequest")
     m = m.map(1, "metadata", proto.STRING, proto.BYTES, "")
     m = m.repeated(2, "refs", proto.STRING)
@@ -22,33 +22,33 @@ fn reg_find_exporters_request(inout r: proto.Registry) {
 }
 
 @[derive(Serialize, Deserialize)]
-pub type FindExportersResponse = {
+type FindExportersResponse = {
     exporters: List[ExporterRequest],
     @[serialization(default)] unknown_fields: serialization.Bytes,
 }
 
-pub fn encode_find_exporters_response(reg: proto.Registry, x: FindExportersResponse) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.exporter.v1.FindExportersResponse", x) }
+fn encode_find_exporters_response(reg: proto.Registry, x: FindExportersResponse) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.exporter.v1.FindExportersResponse", x) }
 
-pub fn decode_find_exporters_response(reg: proto.Registry, b: List[u8]) -> Result[FindExportersResponse, serialization.Error] { proto.decode[FindExportersResponse](reg, "moby.exporter.v1.FindExportersResponse", b) }
+fn decode_find_exporters_response(reg: proto.Registry, b: List[u8]) -> Result[FindExportersResponse, serialization.Error] { proto.decode[FindExportersResponse](reg, "moby.exporter.v1.FindExportersResponse", b) }
 
-fn reg_find_exporters_response(inout r: proto.Registry) {
+private fn reg_find_exporters_response(inout r: proto.Registry) {
     let mut m = proto.message("moby.exporter.v1.FindExportersResponse")
     m = m.repeated_message(1, "exporters", "moby.exporter.v1.ExporterRequest")
     r.add(m)
 }
 
 @[derive(Serialize, Deserialize)]
-pub type ExporterRequest = {
+type ExporterRequest = {
     type_: String,
     attrs: Map[String, String],
     @[serialization(default)] unknown_fields: serialization.Bytes,
 }
 
-pub fn encode_exporter_request(reg: proto.Registry, x: ExporterRequest) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.exporter.v1.ExporterRequest", x) }
+fn encode_exporter_request(reg: proto.Registry, x: ExporterRequest) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.exporter.v1.ExporterRequest", x) }
 
-pub fn decode_exporter_request(reg: proto.Registry, b: List[u8]) -> Result[ExporterRequest, serialization.Error] { proto.decode[ExporterRequest](reg, "moby.exporter.v1.ExporterRequest", b) }
+fn decode_exporter_request(reg: proto.Registry, b: List[u8]) -> Result[ExporterRequest, serialization.Error] { proto.decode[ExporterRequest](reg, "moby.exporter.v1.ExporterRequest", b) }
 
-fn reg_exporter_request(inout r: proto.Registry) {
+private fn reg_exporter_request(inout r: proto.Registry) {
     let mut m = proto.message("moby.exporter.v1.ExporterRequest")
     m = m.field(1, "type_", proto.STRING)
     m = m.map(2, "attrs", proto.STRING, proto.STRING, "")
@@ -56,37 +56,37 @@ fn reg_exporter_request(inout r: proto.Registry) {
 }
 
 @[derive(Serialize, Deserialize)]
-pub type FinalizeExportRequest = {
+type FinalizeExportRequest = {
     exporter_response: Map[String, String],
     @[serialization(default)] unknown_fields: serialization.Bytes,
 }
 
-pub fn encode_finalize_export_request(reg: proto.Registry, x: FinalizeExportRequest) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.exporter.v1.FinalizeExportRequest", x) }
+fn encode_finalize_export_request(reg: proto.Registry, x: FinalizeExportRequest) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.exporter.v1.FinalizeExportRequest", x) }
 
-pub fn decode_finalize_export_request(reg: proto.Registry, b: List[u8]) -> Result[FinalizeExportRequest, serialization.Error] { proto.decode[FinalizeExportRequest](reg, "moby.exporter.v1.FinalizeExportRequest", b) }
+fn decode_finalize_export_request(reg: proto.Registry, b: List[u8]) -> Result[FinalizeExportRequest, serialization.Error] { proto.decode[FinalizeExportRequest](reg, "moby.exporter.v1.FinalizeExportRequest", b) }
 
-fn reg_finalize_export_request(inout r: proto.Registry) {
+private fn reg_finalize_export_request(inout r: proto.Registry) {
     let mut m = proto.message("moby.exporter.v1.FinalizeExportRequest")
     m = m.map(1, "exporter_response", proto.STRING, proto.STRING, "")
     r.add(m)
 }
 
 @[derive(Serialize, Deserialize)]
-pub type FinalizeExportResponse = {
+type FinalizeExportResponse = {
     @[serialization(default)] unknown_fields: serialization.Bytes,
 }
 
-pub fn encode_finalize_export_response(reg: proto.Registry, x: FinalizeExportResponse) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.exporter.v1.FinalizeExportResponse", x) }
+fn encode_finalize_export_response(reg: proto.Registry, x: FinalizeExportResponse) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.exporter.v1.FinalizeExportResponse", x) }
 
-pub fn decode_finalize_export_response(reg: proto.Registry, b: List[u8]) -> Result[FinalizeExportResponse, serialization.Error] { proto.decode[FinalizeExportResponse](reg, "moby.exporter.v1.FinalizeExportResponse", b) }
+fn decode_finalize_export_response(reg: proto.Registry, b: List[u8]) -> Result[FinalizeExportResponse, serialization.Error] { proto.decode[FinalizeExportResponse](reg, "moby.exporter.v1.FinalizeExportResponse", b) }
 
-fn reg_finalize_export_response(inout r: proto.Registry) {
+private fn reg_finalize_export_response(inout r: proto.Registry) {
     let mut m = proto.message("moby.exporter.v1.FinalizeExportResponse")
     r.add(m)
 }
 
 /// This file's messages (and its imports') added to `r`.
-pub fn add_to(inout r: proto.Registry) {
+fn add_to(inout r: proto.Registry) {
     reg_find_exporters_request(inout r)
     reg_find_exporters_response(inout r)
     reg_exporter_request(inout r)
@@ -94,7 +94,7 @@ pub fn add_to(inout r: proto.Registry) {
     reg_finalize_export_response(inout r)
 }
 
-pub fn registry() -> proto.Registry {
+fn registry() -> proto.Registry {
     let mut r = proto.registry()
     add_to(inout r)
     r

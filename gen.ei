@@ -29,27 +29,27 @@ import proto.parser
 import proto.descriptor
 import proto.wkt
 
-pub type Options = { names: Map[String, String], prefix: String }
+type Options = { names: Map[String, String], prefix: String }
 
-pub fn options() -> Options { Options(Map.new(), String.from("")) }
+fn options() -> Options { Options(Map.new(), String.from("")) }
 
 /// A generated module: its name, the file name (`<module>.ei`) and the source.
-pub type Out = { modname: String, path: String, text: String }
+type Out = { modname: String, path: String, text: String }
 
-type Sym = { full: String, is_enum: bool, eider: String, modname: String }
+private type Sym = { full: String, is_enum: bool, eider: String, modname: String }
 
-fn cat[T: strings.Text](a: String, b: T) -> String {
+private fn cat[T: strings.Text](a: String, b: T) -> String {
     let mut l = a.copy()
     l.append(b.text())
     l
 }
 
-fn is_scalar(t: String) -> bool {
+private fn is_scalar(t: String) -> bool {
     scalar_kind(t).len() > 0
 }
 
 /// The `proto.<KIND>` constant of a scalar type name ("" when it is not one).
-fn scalar_kind(t: String) -> String {
+private fn scalar_kind(t: String) -> String {
     let n = t.copy()
     if n == String.from("double") { return String.from("DOUBLE") }
     if n == String.from("float") { return String.from("FLOAT") }
@@ -69,7 +69,7 @@ fn scalar_kind(t: String) -> String {
     String.from("")
 }
 
-fn scalar_type(kind: String) -> String {
+private fn scalar_type(kind: String) -> String {
     let k = kind.copy()
     if k == String.from("DOUBLE") || k == String.from("FLOAT") { return String.from("f64") }
     if k == String.from("INT64") || k == String.from("SINT64") || k == String.from("SFIXED64") { return String.from("i64") }
@@ -81,7 +81,7 @@ fn scalar_type(kind: String) -> String {
     String.from("serialization.Bytes")
 }
 
-fn keyword(s: String) -> bool {
+private fn keyword(s: String) -> bool {
     let w = List["type", "fn", "let", "mut", "match", "if", "else", "while", "for", "in", "return", "break", "continue", "import", "pub", "impl", "trait", "const", "self", "true", "false", "use", "uses", "as", "enum", "struct", "unsafe", "extern", "comptime", "attr", "inout", "loop", "where", "move", "ref", "box", "dyn", "async", "await"]
     for x in w {
         if s == String.from(x) { return true }
@@ -90,7 +90,7 @@ fn keyword(s: String) -> bool {
 }
 
 /// `keepDuration` -> `keep_duration`, `HTTPProxy` -> `http_proxy`; reserved words get a `_`.
-fn snake(s: String) -> String {
+private fn snake(s: String) -> String {
     let b = s.bytes()
     let mut out: List[u8] = List.new()
     for i in 0..b.len() {
@@ -112,7 +112,7 @@ fn snake(s: String) -> String {
 }
 
 /// `foo_bar` -> `FooBar` (a variant or type name); a leading digit or lowercase is fixed.
-fn pascal(s: String) -> String {
+private fn pascal(s: String) -> String {
     let b = s.bytes()
     let mut out: List[u8] = List.new()
     let mut up = true
@@ -129,7 +129,7 @@ fn pascal(s: String) -> String {
     String.from_bytes(out).unwrap()
 }
 
-fn module_of(path: String, o: Options) -> String {
+private fn module_of(path: String, o: Options) -> String {
     match o.names.get(path.copy()) {
         Some(n) => { return n }
         None => {}
@@ -146,14 +146,14 @@ fn module_of(path: String, o: Options) -> String {
     String.from_bytes(out).unwrap()
 }
 
-fn qualify(full: String, pkg: String) -> String {
+private fn qualify(full: String, pkg: String) -> String {
     if pkg.len() == 0 { return full }
     cat(cat(pkg, "."), full)
 }
 
 // ---- the symbol table ----
 
-fn collect(inout syms: Map[String, Sym], pkg: String, scope: String, eider_prefix: String, ms: List[parser.Message], es: List[parser.Enum], modname: String) {
+private fn collect(inout syms: Map[String, Sym], pkg: String, scope: String, eider_prefix: String, ms: List[parser.Message], es: List[parser.Enum], modname: String) {
     for e in es {
         let full = if scope.len() > 0 { cat(cat(scope.copy(), "."), e.name) } else { e.name.copy() }
         let en = if eider_prefix.len() > 0 { cat(cat(eider_prefix.copy(), "_"), e.name) } else { e.name.copy() }
@@ -169,7 +169,7 @@ fn collect(inout syms: Map[String, Sym], pkg: String, scope: String, eider_prefi
 
 /// The symbol `ref` names from inside `scope` (a full message name): innermost scope first, then outward; a leading `.`
 /// is absolute.
-fn resolve(syms: Map[String, Sym], ref_: String, scope: String) -> Option[Sym] {
+private fn resolve(syms: Map[String, Sym], ref_: String, scope: String) -> Option[Sym] {
     let r = ref_.copy()
     if r.len() > 0 && r.bytes()[0] == 46 {
         let abs = String.from_bytes(r.bytes().slice(1, r.len())).unwrap()
@@ -192,7 +192,7 @@ fn resolve(syms: Map[String, Sym], ref_: String, scope: String) -> Option[Sym] {
 }
 
 /// Where a symbol is named from module `here`: a bare name in the same module, `module.Name` otherwise.
-fn type_ref(s: Sym, here: String) -> String {
+private fn type_ref(s: Sym, here: String) -> String {
     if s.modname == here { return s.eider.copy() }
     cat(cat(s.modname.copy(), "."), s.eider)
 }
@@ -201,12 +201,12 @@ fn type_ref(s: Sym, here: String) -> String {
 
 /// `boxed`: the `<message full name>#<field name>` of each field that closes a cycle of messages held by value; it is a `Box` (a message
 /// that contains itself cannot be a record otherwise).
-type Ctx = { syms: Map[String, Sym], opt: Options, here: String, boxed: List[String] }
+private type Ctx = { syms: Map[String, Sym], opt: Options, here: String, boxed: List[String] }
 
 /// What a field type resolves to: the Eider type of one value, the `proto.<KIND>`, and for a message its full name.
-type Ty = { eider: String, kind: String, msg: String }
+private type Ty = { eider: String, kind: String, msg: String }
 
-fn resolve_ty(c: Ctx, t: String, scope: String, fname: String) -> Result[Ty, String] {
+private fn resolve_ty(c: Ctx, t: String, scope: String, fname: String) -> Result[Ty, String] {
     let sk = scalar_kind(t.copy())
     if sk.len() > 0 { return Ok(Ty(scalar_type(sk.copy()), sk, String.from(""))) }
     match resolve(c.syms.copy(), t.copy(), scope) {
@@ -224,11 +224,11 @@ fn resolve_ty(c: Ctx, t: String, scope: String, fname: String) -> Result[Ty, Str
     }
 }
 
-fn sq(s: String) -> String { cat(cat(String.from("String.from(\""), s), "\")") }
+private fn sq(s: String) -> String { cat(cat(String.from("String.from(\""), s), "\")") }
 
 /// The enum variant of a oneof member: its field name in PascalCase, with `Case` added when that is the name of a message or enum (a
 /// variant and a type of one name would be the same constructor).
-fn vname(c: Ctx, field: String) -> String {
+private fn vname(c: Ctx, field: String) -> String {
     let v = pascal(field)
     for s in c.syms.values() {
         if s.eider == v { return cat(v, "Case") }
@@ -236,14 +236,14 @@ fn vname(c: Ctx, field: String) -> String {
     v
 }
 
-fn q(s: String) -> String { cat(cat(String.from("\""), s), "\"") }
+private fn q(s: String) -> String { cat(cat(String.from("\""), s), "\"") }
 
-fn gen_message(c: Ctx, m: parser.Message, scope: String, ename: String, inout text: String, inout reg: String) -> Result[(), String] {
+private fn gen_message(c: Ctx, m: parser.Message, scope: String, ename: String, inout text: String, inout reg: String) -> Result[(), String] {
     let full = scope.copy()
     // oneof enums first
     for oi in 0..m.oneofs.len() {
         let on = m.oneofs[oi].copy()
-        text.push_str("@[derive(Serialize, Deserialize)]\npub type ")
+        text.push_str("@[derive(Serialize, Deserialize)]\ntype ")
         text.append(cat(cat(ename.copy(), "_"), pascal(on.copy())))
         text.push_str(" =")
         let mut members: List[String] = List.new()
@@ -257,7 +257,7 @@ fn gen_message(c: Ctx, m: parser.Message, scope: String, ename: String, inout te
         for x in members { text.append(x) }
         text.push_str("\n\n")
     }
-    text.push_str("@[derive(Serialize, Deserialize)]\npub type ")
+    text.push_str("@[derive(Serialize, Deserialize)]\ntype ")
     text.append(ename.copy())
     text.push_str(" = {{\n")
     let mut decl = String.from("")
@@ -378,13 +378,13 @@ fn gen_message(c: Ctx, m: parser.Message, scope: String, ename: String, inout te
     text.push_str("    @[serialization(default)] unknown_fields: serialization.Bytes,\n}}\n\n")
     // convenience: encode and decode
     let lower = snake(ename.copy())
-    text.push_str("pub fn encode_")
+    text.push_str("fn encode_")
     text.append(lower.copy())
     text.push_str("(reg: proto.Registry, x: ")
     text.append(ename.copy())
     text.push_str(") -> Result[List[u8], serialization.Error] {{ proto.encode(reg, ")
     text.append(q(full.copy()))
-    text.push_str(", x) }}\n\npub fn decode_")
+    text.push_str(", x) }}\n\nfn decode_")
     text.append(lower)
     text.push_str("(reg: proto.Registry, b: List[u8]) -> Result[")
     text.append(ename.copy())
@@ -394,7 +394,7 @@ fn gen_message(c: Ctx, m: parser.Message, scope: String, ename: String, inout te
     text.append(q(full.copy()))
     text.push_str(", b) }}\n\n")
     // the message's schema, in a function of its own (several `let mut m` would clash in one)
-    text.push_str("fn reg_")
+    text.push_str("private fn reg_")
     text.append(lower.copy())
     text.push_str("(inout r: proto.Registry) {{\n")
     text.append(decl)
@@ -411,14 +411,14 @@ fn gen_message(c: Ctx, m: parser.Message, scope: String, ename: String, inout te
     Ok(())
 }
 
-fn gen_enum(e: parser.Enum, ename: String, inout text: String) {
-    text.push_str("pub type ")
+private fn gen_enum(e: parser.Enum, ename: String, inout text: String) {
+    text.push_str("type ")
     text.append(ename.copy())
     text.push_str(" =")
     for v in e.values { text.append(cat(cat(String.from(" | "), pascal(v.name.copy())), "")) }
     text.push_str("\n\n")
     let lower = snake(ename.copy())
-    text.push_str("pub fn ")
+    text.push_str("fn ")
     text.append(lower.copy())
     text.push_str("_num(x: ")
     text.append(ename.copy())
@@ -431,7 +431,7 @@ fn gen_enum(e: parser.Enum, ename: String, inout text: String) {
         text.append(v.num.to_string())
         text.push_str("\n")
     }
-    text.push_str("    }}\n}}\n\npub fn ")
+    text.push_str("    }}\n}}\n\nfn ")
     text.append(lower)
     text.push_str("_from(n: i32) -> Option[")
     text.append(ename.copy())
@@ -445,7 +445,7 @@ fn gen_enum(e: parser.Enum, ename: String, inout text: String) {
     }
     text.push_str("    None\n}}\n\n")
     for v in e.values {
-        text.push_str("pub const ")
+        text.push_str("const ")
         text.append(cat(cat(ename.copy(), "_"), v.name.copy()))
         text.push_str(": i32 = ")
         text.append(v.num.to_string())
@@ -454,7 +454,7 @@ fn gen_enum(e: parser.Enum, ename: String, inout text: String) {
     text.push_str("\n")
 }
 
-fn gen_file(c: Ctx, f: parser.File) -> Result[Out, String] {
+private fn gen_file(c: Ctx, f: parser.File) -> Result[Out, String] {
     let mut text = String.from("//! Generated by eider-proto from ")
     text.append(f.path.copy())
     text.push_str(". Do not edit.\n\nimport std.encoding\nimport std.serialization\nimport proto\n")
@@ -477,12 +477,12 @@ fn gen_file(c: Ctx, f: parser.File) -> Result[Out, String] {
         gen_message(c, m.copy(), full, m.name.copy(), inout text, inout reg)?
     }
     for e in f.enums { gen_enum(e.copy(), e.name.copy(), inout text) }
-    text.push_str("/// This file's messages (and its imports') added to `r`.\npub fn add_to(inout r: proto.Registry) {{\n")
+    text.push_str("/// This file's messages (and its imports') added to `r`.\nfn add_to(inout r: proto.Registry) {{\n")
     for d in deps {
         text.append(cat(cat(String.from("    "), d), ".add_to(inout r)\n"))
     }
     text.append(reg)
-    text.push_str("}}\n\npub fn registry() -> proto.Registry {{\n    let mut r = proto.registry()\n    add_to(inout r)\n    r\n}}\n")
+    text.push_str("}}\n\nfn registry() -> proto.Registry {{\n    let mut r = proto.registry()\n    add_to(inout r)\n    r\n}}\n")
     // the file's descriptor, for server reflection
     let syms = c.syms.copy()
     let rsv = |t: String, scope: String| -> Option[descriptor.Resolved] {
@@ -499,7 +499,7 @@ fn gen_file(c: Ctx, f: parser.File) -> Result[Out, String] {
         symbols.push(sfull.copy())
         for r in sv.rpcs { symbols.push(cat(cat(sfull.copy(), "."), r.name.copy())) }
     }
-    text.push_str("\n/// This file's descriptor (a serialized FileDescriptorProto), for server reflection (eider-rpc).\npub fn file_desc() -> proto.FileDesc {{\n    proto.FileDesc(")
+    text.push_str("\n/// This file's descriptor (a serialized FileDescriptorProto), for server reflection (eider-rpc).\nfn file_desc() -> proto.FileDesc {{\n    proto.FileDesc(")
     text.append(sq(f.path.copy()))
     text.push_str(", List[")
     let mut firstd = true
@@ -517,7 +517,7 @@ fn gen_file(c: Ctx, f: parser.File) -> Result[Out, String] {
         firsts = false
         text.append(sq(sy.copy()))
     }
-    text.push_str("])\n}}\n\n/// The descriptors of this file and of what it imports (imports first), added to `out` unless a file of that name is there already.\npub fn add_descs(inout out: List[proto.FileDesc]) {{\n")
+    text.push_str("])\n}}\n\n/// The descriptors of this file and of what it imports (imports first), added to `out` unless a file of that name is there already.\nfn add_descs(inout out: List[proto.FileDesc]) {{\n")
     for d in deps { text.append(cat(cat(String.from("    "), d), ".add_descs(inout out)\n")) }
     text.push_str("    let me = file_desc()\n    for x in out.copy() {{\n        if x.name == me.name {{ return }}\n    }}\n    out.push(me)\n}}\n")
     let name = module_of(f.path.copy(), c.opt.clone_options())
@@ -529,7 +529,7 @@ impl Options {
 }
 
 /// Generates a module for each of `files` (the imports of each must be among them: see `load_all`).
-pub fn generate(files: List[parser.File], opt: Options) -> Result[List[Out], String] {
+fn generate(files: List[parser.File], opt: Options) -> Result[List[Out], String] {
     let mut syms: Map[String, Sym] = Map.new()
     for f in files {
         let mn = module_of(f.path.copy(), opt.clone_options())
@@ -546,7 +546,7 @@ pub fn generate(files: List[parser.File], opt: Options) -> Result[List[Out], Str
     Ok(out)
 }
 
-fn index_messages(scope: String, ms: List[parser.Message], inout idx: Map[String, parser.Message], inout order: List[String]) {
+private fn index_messages(scope: String, ms: List[parser.Message], inout idx: Map[String, parser.Message], inout order: List[String]) {
     for m in ms {
         let full = cat(cat(scope.copy(), "."), m.name.copy())
         let key = if scope.len() > 0 { full } else { m.name.copy() }
@@ -558,7 +558,7 @@ fn index_messages(scope: String, ms: List[parser.Message], inout idx: Map[String
 
 /// The messages `m` holds by value as `(field name, message)`: its singular message fields and oneof members (a List, a map or a
 /// repeated field holds them on the heap).
-fn value_edges(syms: Map[String, Sym], full: String, m: parser.Message) -> List[(String, String)] {
+private fn value_edges(syms: Map[String, Sym], full: String, m: parser.Message) -> List[(String, String)] {
     let mut out: List[(String, String)] = List.new()
     for f in m.fields {
         if f.map_key.len() > 0 || f.label == 1 || scalar_kind(f.typ.copy()).len() > 0 { continue }
@@ -573,7 +573,7 @@ fn value_edges(syms: Map[String, Sym], full: String, m: parser.Message) -> List[
 }
 
 /// Depth-first: an edge to a message that is on the stack closes a cycle, and its field is recorded in `boxed`.
-fn dfs_cycle(syms: Map[String, Sym], idx: Map[String, parser.Message], name: String, inout stack: List[String], inout done: List[String], inout boxed: List[String]) {
+private fn dfs_cycle(syms: Map[String, Sym], idx: Map[String, parser.Message], name: String, inout stack: List[String], inout done: List[String], inout boxed: List[String]) {
     if done.contains(name.copy()) { return }
     match idx.get(name.copy()) {
         Some(m) => {
@@ -593,7 +593,7 @@ fn dfs_cycle(syms: Map[String, Sym], idx: Map[String, parser.Message], name: Str
     done.push(name)
 }
 
-fn find_cycles(syms: Map[String, Sym], files: List[parser.File]) -> List[String] {
+private fn find_cycles(syms: Map[String, Sym], files: List[parser.File]) -> List[String] {
     let mut idx: Map[String, parser.Message] = Map.new()
     let mut order: List[String] = List.new()
     for f in files { index_messages(f.package.copy(), f.messages.copy(), inout idx, inout order) }
@@ -606,13 +606,13 @@ fn find_cycles(syms: Map[String, Sym], files: List[parser.File]) -> List[String]
     boxed
 }
 
-fn full_name(pkg: String, scope: String, name: String) -> String {
+private fn full_name(pkg: String, scope: String, name: String) -> String {
     if scope.len() > 0 { return cat(cat(scope, "."), name) }
     if pkg.len() > 0 { return cat(cat(pkg, "."), name) }
     name
 }
 
-fn load_one(path: String, load: fn(String) -> Option[List[u8]], inout done: List[parser.File], inout visiting: List[String]) -> Result[(), String] {
+private fn load_one(path: String, load: fn(String) -> Option[List[u8]], inout done: List[parser.File], inout visiting: List[String]) -> Result[(), String] {
     for f in done {
         if f.path == path { return Ok(()) }
     }
@@ -639,7 +639,7 @@ fn load_one(path: String, load: fn(String) -> Option[List[u8]], inout done: List
 
 /// Parses `roots` and everything they import (`load(path)` gives a file's text; the well-known types need no loader), in
 /// dependency order.
-pub fn load_all(roots: List[String], load: fn(String) -> Option[List[u8]]) -> Result[List[parser.File], String] {
+fn load_all(roots: List[String], load: fn(String) -> Option[List[u8]]) -> Result[List[parser.File], String] {
     let mut done: List[parser.File] = List.new()
     let mut visiting: List[String] = List.new()
     for r in roots { load_one(r.copy(), load, inout done, inout visiting)? }
@@ -651,12 +651,12 @@ pub fn load_all(roots: List[String], load: fn(String) -> Option[List[u8]]) -> Re
 
 /// A message type as a generator of service stubs needs it: the module `modname` that `generate` wrote it in, its Eider type
 /// name there, and its full protobuf name (`pkg.Message`).
-pub type TypeRef = { modname: String, eider: String, full: String }
+type TypeRef = { modname: String, eider: String, full: String }
 
 /// Resolves type names in the services of `files` the way `generate` resolved them in the messages.
-pub type Resolver = { syms: Map[String, Sym], opt: Options }
+type Resolver = { syms: Map[String, Sym], opt: Options }
 
-pub fn resolver(files: List[parser.File], opt: Options) -> Resolver {
+fn resolver(files: List[parser.File], opt: Options) -> Resolver {
     let mut syms: Map[String, Sym] = Map.new()
     for f in files {
         let mn = module_of(f.path.copy(), opt.clone_options())
@@ -681,10 +681,10 @@ impl Resolver {
 }
 
 /// The snake_case form of a name (`DiskUsage` is `disk_usage`; a reserved word gets a `_`).
-pub fn snake_case(s: String) -> String { snake(s) }
+fn snake_case(s: String) -> String { snake(s) }
 
 /// `disk_usage` or `DiskUsage` as `DiskUsage` (a type name).
-pub fn pascal_case(s: String) -> String { pascal(s) }
+fn pascal_case(s: String) -> String { pascal(s) }
 
 impl Resolver {
     fn clone_resolver(self) -> Resolver { Resolver(self.syms.copy(), self.opt.clone_options()) }
@@ -696,7 +696,7 @@ impl Options {
 }
 
 
-fn symbol_names(scope: String, ms: List[parser.Message], es: List[parser.Enum], inout out: List[String]) {
+private fn symbol_names(scope: String, ms: List[parser.Message], es: List[parser.Enum], inout out: List[String]) {
     for e in es { out.push(if scope.len() > 0 { cat(cat(scope.copy(), "."), e.name.copy()) } else { e.name.copy() }) }
     for m in ms {
         let full = if scope.len() > 0 { cat(cat(scope.copy(), "."), m.name.copy()) } else { m.name.copy() }

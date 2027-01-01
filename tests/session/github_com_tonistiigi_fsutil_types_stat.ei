@@ -5,7 +5,7 @@ import proto
 import proto.tests.session.github_com_planetscale_vtprotobuf_vtproto_ext
 
 @[derive(Serialize, Deserialize)]
-pub type Stat = {
+type Stat = {
     path: String,
     mode: u32,
     uid: u32,
@@ -19,11 +19,11 @@ pub type Stat = {
     @[serialization(default)] unknown_fields: serialization.Bytes,
 }
 
-pub fn encode_stat(reg: proto.Registry, x: Stat) -> Result[List[u8], serialization.Error] { proto.encode(reg, "fsutil.types.Stat", x) }
+fn encode_stat(reg: proto.Registry, x: Stat) -> Result[List[u8], serialization.Error] { proto.encode(reg, "fsutil.types.Stat", x) }
 
-pub fn decode_stat(reg: proto.Registry, b: List[u8]) -> Result[Stat, serialization.Error] { proto.decode[Stat](reg, "fsutil.types.Stat", b) }
+fn decode_stat(reg: proto.Registry, b: List[u8]) -> Result[Stat, serialization.Error] { proto.decode[Stat](reg, "fsutil.types.Stat", b) }
 
-fn reg_stat(inout r: proto.Registry) {
+private fn reg_stat(inout r: proto.Registry) {
     let mut m = proto.message("fsutil.types.Stat")
     m = m.field(1, "path", proto.STRING)
     m = m.field(2, "mode", proto.UINT32)
@@ -39,12 +39,12 @@ fn reg_stat(inout r: proto.Registry) {
 }
 
 /// This file's messages (and its imports') added to `r`.
-pub fn add_to(inout r: proto.Registry) {
+fn add_to(inout r: proto.Registry) {
     github_com_planetscale_vtprotobuf_vtproto_ext.add_to(inout r)
     reg_stat(inout r)
 }
 
-pub fn registry() -> proto.Registry {
+fn registry() -> proto.Registry {
     let mut r = proto.registry()
     add_to(inout r)
     r

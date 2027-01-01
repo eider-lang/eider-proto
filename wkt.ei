@@ -3,7 +3,7 @@
 //! `NullValue`. They are ordinary messages here (a `Timestamp` is `{ seconds: i64, nanos: i32 }`).
 
 /// The text of the well-known file `path` (`google/protobuf/timestamp.proto`), None for any other path.
-pub fn source(path: String) -> Option[String] {
+fn source(path: String) -> Option[String] {
     // descriptor.proto only matters to files that define options (`extend google.protobuf.FieldOptions`), which are skipped
     if path == String.from("google/protobuf/descriptor.proto") { return Some(String.from("syntax = \"proto2\";\npackage google.protobuf;\n")) }
     if path == String.from("google/protobuf/any.proto") { return Some(String.from("syntax = \"proto3\";\npackage google.protobuf;\nmessage Any {{ string type_url = 1; bytes value = 2; }}\n")) }

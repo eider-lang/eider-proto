@@ -5,28 +5,28 @@ import proto
 import proto.tests.session.github_com_tonistiigi_fsutil_types_wire
 
 @[derive(Serialize, Deserialize)]
-pub type BytesMessage = {
+type BytesMessage = {
     data: serialization.Bytes,
     @[serialization(default)] unknown_fields: serialization.Bytes,
 }
 
-pub fn encode_bytes_message(reg: proto.Registry, x: BytesMessage) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.filesync.v1.BytesMessage", x) }
+fn encode_bytes_message(reg: proto.Registry, x: BytesMessage) -> Result[List[u8], serialization.Error] { proto.encode(reg, "moby.filesync.v1.BytesMessage", x) }
 
-pub fn decode_bytes_message(reg: proto.Registry, b: List[u8]) -> Result[BytesMessage, serialization.Error] { proto.decode[BytesMessage](reg, "moby.filesync.v1.BytesMessage", b) }
+fn decode_bytes_message(reg: proto.Registry, b: List[u8]) -> Result[BytesMessage, serialization.Error] { proto.decode[BytesMessage](reg, "moby.filesync.v1.BytesMessage", b) }
 
-fn reg_bytes_message(inout r: proto.Registry) {
+private fn reg_bytes_message(inout r: proto.Registry) {
     let mut m = proto.message("moby.filesync.v1.BytesMessage")
     m = m.field(1, "data", proto.BYTES)
     r.add(m)
 }
 
 /// This file's messages (and its imports') added to `r`.
-pub fn add_to(inout r: proto.Registry) {
+fn add_to(inout r: proto.Registry) {
     github_com_tonistiigi_fsutil_types_wire.add_to(inout r)
     reg_bytes_message(inout r)
 }
 
-pub fn registry() -> proto.Registry {
+fn registry() -> proto.Registry {
     let mut r = proto.registry()
     add_to(inout r)
     r

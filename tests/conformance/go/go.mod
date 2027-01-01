@@ -1,4 +1,4 @@
-module conformance_oracle
+module conformance_reference
 
 go 1.22
 

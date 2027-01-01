@@ -44,39 +44,39 @@ import std.utf8
 
 // ---- wire types and field kinds ----
 
-pub const WT_VARINT: u32 = 0
-pub const WT_I64: u32 = 1
-pub const WT_LEN: u32 = 2
-pub const WT_SGROUP: u32 = 3
-pub const WT_EGROUP: u32 = 4
-pub const WT_I32: u32 = 5
+const WT_VARINT: u32 = 0
+const WT_I64: u32 = 1
+const WT_LEN: u32 = 2
+const WT_SGROUP: u32 = 3
+const WT_EGROUP: u32 = 4
+const WT_I32: u32 = 5
 
 /// Field kinds: the numbers of `FieldDescriptorProto.Type` (descriptor.proto).
-pub const DOUBLE: i32 = 1
-pub const FLOAT: i32 = 2
-pub const INT64: i32 = 3
-pub const UINT64: i32 = 4
-pub const INT32: i32 = 5
-pub const FIXED64: i32 = 6
-pub const FIXED32: i32 = 7
-pub const BOOL: i32 = 8
-pub const STRING: i32 = 9
-pub const MESSAGE: i32 = 11
-pub const BYTES: i32 = 12
-pub const UINT32: i32 = 13
-pub const ENUM: i32 = 14
-pub const SFIXED32: i32 = 15
-pub const SFIXED64: i32 = 16
-pub const SINT32: i32 = 17
-pub const SINT64: i32 = 18
+const DOUBLE: i32 = 1
+const FLOAT: i32 = 2
+const INT64: i32 = 3
+const UINT64: i32 = 4
+const INT32: i32 = 5
+const FIXED64: i32 = 6
+const FIXED32: i32 = 7
+const BOOL: i32 = 8
+const STRING: i32 = 9
+const MESSAGE: i32 = 11
+const BYTES: i32 = 12
+const UINT32: i32 = 13
+const ENUM: i32 = 14
+const SFIXED32: i32 = 15
+const SFIXED64: i32 = 16
+const SINT32: i32 = 17
+const SINT64: i32 = 18
 /// A proto2 group: a message between a start-group and an end-group tag (`msg` is its type). Its value is a
 /// message's; it is never packed and never a map's value.
-pub const GROUP: i32 = 10
+const GROUP: i32 = 10
 
 // ---- varints, zigzag, fixed ----
 
 /// Appends `v` as a varint (1 to 10 bytes).
-pub fn put_varint(inout out: List[u8], v: u64) {
+fn put_varint(inout out: List[u8], v: u64) {
     let mut r = v.copy()
     while r >= 128 {
         out.push(((r & 127) as u8) | 128)
@@ -86,7 +86,7 @@ pub fn put_varint(inout out: List[u8], v: u64) {
 }
 
 /// The varint at `pos`: its value and the position after it. At most 10 bytes, and the tenth may only carry the top bit.
-pub fn get_varint(b: List[u8], pos: usize) -> Result[(u64, usize), String] {
+fn get_varint(b: List[u8], pos: usize) -> Result[(u64, usize), String] {
     let mut v: u64 = 0
     let mut shift: u64 = 0
     let mut p = pos.copy()
@@ -103,46 +103,46 @@ pub fn get_varint(b: List[u8], pos: usize) -> Result[(u64, usize), String] {
 }
 
 /// The 64 bits of `n` (two's complement) as a u64, and back: `as` checks the range, these keep the bits.
-pub fn bits64(n: i64) -> u64 {
+fn bits64(n: i64) -> u64 {
     let low = ((n & 9223372036854775807) as u64)
     if n < 0 { return low | 9223372036854775808 }
     low
 }
 
-pub fn from_bits64(u: u64) -> i64 {
+fn from_bits64(u: u64) -> i64 {
     if (u & 9223372036854775808) == 0 { return u as i64 }
     ((u & 9223372036854775807) as i64) - 9223372036854775807 - 1
 }
 
 /// The low 32 bits of `n` as a u32, and a u32's bits as an i32.
-pub fn trunc32(n: i64) -> u32 { (n & 0xffffffff) as u32 }
+fn trunc32(n: i64) -> u32 { (n & 0xffffffff) as u32 }
 
-pub fn sx32(u: u32) -> i32 {
+fn sx32(u: u32) -> i32 {
     if u < 2147483648 { return u as i32 }
     ((u as i64) - 4294967296) as i32
 }
 
-pub fn zigzag64(v: i64) -> u64 {
+fn zigzag64(v: i64) -> u64 {
     if v >= 0 { return (v as u64) * 2 }
     (((0 - (v + 1)) as u64) * 2) + 1
 }
 
-pub fn unzigzag64(u: u64) -> i64 {
+fn unzigzag64(u: u64) -> i64 {
     if u % 2 == 0 { return (u / 2) as i64 }
     (0 - ((u / 2) as i64)) - 1
 }
 
-pub fn zigzag32(v: i32) -> u32 { zigzag64(v as i64) as u32 }
-pub fn unzigzag32(u: u32) -> i32 { unzigzag64(u as u64) as i32 }
+fn zigzag32(v: i32) -> u32 { zigzag64(v as i64) as u32 }
+fn unzigzag32(u: u32) -> i32 { unzigzag64(u as u64) as i32 }
 
-pub fn put_fixed32(inout out: List[u8], v: u32) {
+fn put_fixed32(inout out: List[u8], v: u32) {
     out.push((v & 255) as u8)
     out.push(((v >> (8 as u32)) & 255) as u8)
     out.push(((v >> (16 as u32)) & 255) as u8)
     out.push(((v >> (24 as u32)) & 255) as u8)
 }
 
-pub fn put_fixed64(inout out: List[u8], v: u64) {
+fn put_fixed64(inout out: List[u8], v: u64) {
     let mut i: u64 = 0
     while i < 8 {
         out.push(((v >> (i * 8)) & 255) as u8)
@@ -150,12 +150,12 @@ pub fn put_fixed64(inout out: List[u8], v: u64) {
     }
 }
 
-pub fn get_fixed32(b: List[u8], pos: usize) -> Result[u32, String] {
+fn get_fixed32(b: List[u8], pos: usize) -> Result[u32, String] {
     if pos + 4 > b.len() { return Err(String.from("a truncated fixed32")) }
     Ok((b[pos] as u32) | ((b[pos + 1] as u32) << (8 as u32)) | ((b[pos + 2] as u32) << (16 as u32)) | ((b[pos + 3] as u32) << (24 as u32)))
 }
 
-pub fn get_fixed64(b: List[u8], pos: usize) -> Result[u64, String] {
+fn get_fixed64(b: List[u8], pos: usize) -> Result[u64, String] {
     if pos + 8 > b.len() { return Err(String.from("a truncated fixed64")) }
     let mut v: u64 = 0
     let mut i: u64 = 0
@@ -166,7 +166,7 @@ pub fn get_fixed64(b: List[u8], pos: usize) -> Result[u64, String] {
     Ok(v)
 }
 
-pub fn put_tag(inout out: List[u8], num: u32, wt: u32) { put_varint(inout out, (((num as u64) << (3 as u64)) | (wt as u64))) }
+fn put_tag(inout out: List[u8], num: u32, wt: u32) { put_varint(inout out, (((num as u64) << (3 as u64)) | (wt as u64))) }
 
 // ---- the schema ----
 
@@ -174,7 +174,7 @@ pub fn put_tag(inout out: List[u8], num: u32, wt: u32) { put_varint(inout out, (
 /// `packed` (repeated scalars: written packed); `presence` (a singular field that is written even when it is the default:
 /// `optional`, and the members of a oneof); `msg` the full name of the message type of a `MESSAGE` field (or of a map's
 /// value); a map's key is `key_kind` and its value `val_kind`.
-pub type Field = {
+type Field = {
     num: u32,
     name: List[u8],
     kind: i32,
@@ -188,24 +188,24 @@ pub type Field = {
 
 /// A oneof: `name` is the record field (an `Option` of an enum) and `variants` are its members, each a `Field` whose
 /// `name` is the variant of the enum (the enum variant holds one field, `value`).
-pub type Oneof = { name: List[u8], variants: List[Field] }
+type Oneof = { name: List[u8], variants: List[Field] }
 
 /// A message type: its full name (`pkg.Outer.Inner`), its fields and its oneofs.
-pub type Message = { name: List[u8], fields: List[Field], oneofs: List[Oneof] }
+type Message = { name: List[u8], fields: List[Field], oneofs: List[Oneof] }
 
 /// What reflection needs to know of a `.proto` file: its name, the files it imports, the serialized `FileDescriptorProto`, and the full names
 /// of what it defines (messages, enums, services, and their methods as `pkg.Service.Method`), for `file_containing_symbol`.
-pub type FileDesc = { name: String, deps: List[String], data: List[u8], symbols: List[String] }
+type FileDesc = { name: String, deps: List[String], data: List[u8], symbols: List[String] }
 
 /// A set of messages by full name.
-pub type Registry = { msgs: Map[String, Message] }
+type Registry = { msgs: Map[String, Message] }
 
-pub fn registry() -> Registry { Registry(Map.new()) }
+fn registry() -> Registry { Registry(Map.new()) }
 
 /// A message being described.
-pub fn message(name: str) -> Message { Message(name.bytes(), List.new(), List.new()) }
+fn message(name: str) -> Message { Message(name.bytes(), List.new(), List.new()) }
 
-fn field_of(num: u32, name: str, kind: i32, shape: i32) -> Field {
+private fn field_of(num: u32, name: str, kind: i32, shape: i32) -> Field {
     let packed = shape == 1 && is_packable(kind)
     Field(num, name.bytes(), kind, shape, packed, false, List.new(), 0, 0)
 }
@@ -301,7 +301,7 @@ impl Message {
 }
 
 /// A oneof member: field number `num`, enum variant `variant`, of `kind` (and `msg` for a message).
-pub fn member(num: u32, variant: str, kind: i32, msg: str) -> Field {
+fn member(num: u32, variant: str, kind: i32, msg: str) -> Field {
     let mut f = field_of(num, variant, kind, 0)
     f.presence = true
     f.msg = msg.bytes()
@@ -320,9 +320,9 @@ impl Registry {
     }
 }
 
-fn is_packable(kind: i32) -> bool { kind != STRING && kind != BYTES && kind != MESSAGE && kind != GROUP }
+private fn is_packable(kind: i32) -> bool { kind != STRING && kind != BYTES && kind != MESSAGE && kind != GROUP }
 
-fn wire_type_of(kind: i32) -> u32 {
+private fn wire_type_of(kind: i32) -> u32 {
     if kind == DOUBLE || kind == FIXED64 || kind == SFIXED64 { return WT_I64 }
     if kind == FLOAT || kind == FIXED32 || kind == SFIXED32 { return WT_I32 }
     if kind == STRING || kind == BYTES || kind == MESSAGE { return WT_LEN }
@@ -331,11 +331,11 @@ fn wire_type_of(kind: i32) -> u32 {
 }
 
 /// Decoding and encoding limits.
-pub type Limits = { max_depth: usize, max_bytes: usize, max_elements: usize }
+type Limits = { max_depth: usize, max_bytes: usize, max_elements: usize }
 
-pub fn limits() -> Limits { Limits(64, 67108864, 1000000) }
+fn limits() -> Limits { Limits(64, 67108864, 1000000) }
 
-fn err(why: str) -> serialization.Error { serialization.error(why) }
+private fn err(why: str) -> serialization.Error { serialization.error(why) }
 
 // ---- what a schema says beyond the registry ----
 //
@@ -347,15 +347,15 @@ fn err(why: str) -> serialization.Error { serialization.error(why) }
 // descriptors (those of generated modules, `add_descs`), `add_extra[T]` from the attributes of a derived record.
 
 /// One value of an enum.
-pub type EnumValue = { name: List[u8], num: i32 }
+type EnumValue = { name: List[u8], num: i32 }
 
 /// An enum type: its full name, its values in declaration order (aliases included), and whether it is closed (a
 /// proto2 enum: a number that is not one of its values is not a value of the field, and a decoder keeps it with the
 /// unknown fields).
-pub type EnumType = { name: List[u8], values: List[EnumValue], closed: bool }
+type EnumType = { name: List[u8], values: List[EnumValue], closed: bool }
 
 /// An enum being described: `proto.enum_type("demo.Color", false).value("RED", 0).value("GREEN", 1)`.
-pub fn enum_type(name: str, closed: bool) -> EnumType { EnumType(name.bytes(), List.new(), closed) }
+fn enum_type(name: str, closed: bool) -> EnumType { EnumType(name.bytes(), List.new(), closed) }
 
 impl EnumType {
     fn value(self, name: str, num: i32) -> EnumType {
@@ -390,15 +390,15 @@ impl EnumType {
 /// What is known of one field beyond its `Field`: the full name of its enum type (of the value's, for a map; empty
 /// when it is not known), its JSON name (empty: the lowerCamelCase of its name), its name in the `.proto` file
 /// (empty: the registry's name for it), `required`, and its declared default (`VNull`: none).
-pub type FieldExtra = { enum_type: List[u8], json_name: List[u8], proto_name: List[u8], required: bool, default_value: serialization.Value }
+type FieldExtra = { enum_type: List[u8], json_name: List[u8], proto_name: List[u8], required: bool, default_value: serialization.Value }
 
 /// Enums by full name and field extras by message and field number (`key_of`).
-pub type Extra = { enums: Map[List[u8], EnumType], fields: Map[List[u8], FieldExtra] }
+type Extra = { enums: Map[List[u8], EnumType], fields: Map[List[u8], FieldExtra] }
 
-pub fn extra() -> Extra { Extra(Map.new(), Map.new()) }
+fn extra() -> Extra { Extra(Map.new(), Map.new()) }
 
 /// The key of a field in `Extra.fields`: `<message>#<number>`.
-pub fn key_of(msg: List[u8], num: u32) -> List[u8] {
+fn key_of(msg: List[u8], num: u32) -> List[u8] {
     let mut k = msg.copy()
     k.push(35)
     k.extend(bytes.from_u64(num as u64))
@@ -407,7 +407,7 @@ pub fn key_of(msg: List[u8], num: u32) -> List[u8] {
 
 /// The JSON name protoc gives a field called `name`: its lowerCamelCase (every `_` goes, and the letter after one
 /// is a capital): `foo_bar_baz` is `fooBarBaz`.
-pub fn json_name(name: List[u8]) -> List[u8] {
+fn json_name(name: List[u8]) -> List[u8] {
     let mut out: List[u8] = List.new()
     let mut up = false
     for c in name {
@@ -424,7 +424,7 @@ pub fn json_name(name: List[u8]) -> List[u8] {
     out
 }
 
-fn no_field_extra() -> FieldExtra { FieldExtra(List.new(), List.new(), List.new(), false, serialization.VNull) }
+private fn no_field_extra() -> FieldExtra { FieldExtra(List.new(), List.new(), List.new(), false, serialization.VNull) }
 
 impl Extra {
     /// Adds an enum (replacing one of the same name).
@@ -484,7 +484,7 @@ impl Extra {
 /// What a reader finds in field `num` of `msg` when the message does not have it: the declared default
 /// (`Extra.set_default`), else the zero of `kind`. An absent field with presence decodes as `VNull` (`None`); this is
 /// the value a proto2 accessor would give for it.
-pub fn default_value(ex: Extra, msg: List[u8], num: u32, kind: i32) -> serialization.Value {
+fn default_value(ex: Extra, msg: List[u8], num: u32, kind: i32) -> serialization.Value {
     let fx = ex.field(msg, num)
     match fx.default_value {
         serialization.VNull => default_of(kind)
@@ -492,7 +492,7 @@ pub fn default_value(ex: Extra, msg: List[u8], num: u32, kind: i32) -> serializa
     }
 }
 
-fn same_scalar(a: serialization.Value, b: serialization.Value) -> bool {
+private fn same_scalar(a: serialization.Value, b: serialization.Value) -> bool {
     match a {
         serialization.VBool(x) => { match b { serialization.VBool(y) => x == y, _ => false } }
         serialization.VInt(x) => { match as_i64(b) { Some(y) => x == y, None => false } }
@@ -505,7 +505,7 @@ fn same_scalar(a: serialization.Value, b: serialization.Value) -> bool {
 }
 
 /// Whether `v` is a number of the closed enum `e` (None: no closed enum, everything is).
-fn enum_takes(e: Option[EnumType], v: serialization.Value) -> bool {
+private fn enum_takes(e: Option[EnumType], v: serialization.Value) -> bool {
     match e {
         Some(t) => {
             if !t.closed { return true }
@@ -518,23 +518,23 @@ fn enum_takes(e: Option[EnumType], v: serialization.Value) -> bool {
     }
 }
 
-fn err_at(path: List[u8], why: String) -> serialization.Error { serialization.error_at(path, why.bytes()) }
+private fn err_at(path: List[u8], why: String) -> serialization.Error { serialization.error_at(path, why.bytes()) }
 
-fn name_str(b: List[u8]) -> String { utf8.lossy(b.copy()) }
+private fn name_str(b: List[u8]) -> String { utf8.lossy(b.copy()) }
 
 /// `b` as text for a message (bytes that are not UTF-8 become U+FFFD).
-pub fn text_of(b: List[u8]) -> String { utf8.lossy(b) }
+fn text_of(b: List[u8]) -> String { utf8.lossy(b) }
 
 // ---- encoding: a serialization.Value and a schema to bytes ----
 
-fn find_entry(es: List[serialization.Entry], name: List[u8]) -> Option[serialization.Value] {
+private fn find_entry(es: List[serialization.Entry], name: List[u8]) -> Option[serialization.Value] {
     for e in es {
         if bytes.eq(e.key, name) { return Some(e.value) }
     }
     None
 }
 
-fn as_i64(v: serialization.Value) -> Option[i64] {
+private fn as_i64(v: serialization.Value) -> Option[i64] {
     match v {
         serialization.VInt(n) => Some(n)
         serialization.VUint(u) => { if u > 9223372036854775807 { None } else { Some(u as i64) } }
@@ -542,7 +542,7 @@ fn as_i64(v: serialization.Value) -> Option[i64] {
     }
 }
 
-fn as_u64(v: serialization.Value) -> Option[u64] {
+private fn as_u64(v: serialization.Value) -> Option[u64] {
     match v {
         serialization.VUint(u) => Some(u)
         serialization.VInt(n) => { if n < 0 { None } else { Some(n as u64) } }
@@ -551,7 +551,7 @@ fn as_u64(v: serialization.Value) -> Option[u64] {
 }
 
 /// Whether `v` is what a reader fills in for an absent field of `kind` (and so is not written in proto3).
-fn is_default(kind: i32, v: serialization.Value) -> bool {
+private fn is_default(kind: i32, v: serialization.Value) -> bool {
     match v {
         serialization.VNull => true
         serialization.VBool(b) => !b
@@ -564,14 +564,14 @@ fn is_default(kind: i32, v: serialization.Value) -> bool {
     }
 }
 
-fn bad_value(path: List[u8], kind: i32, what: str) -> serialization.Error {
+private fn bad_value(path: List[u8], kind: i32, what: str) -> serialization.Error {
     let mut m = String.from("expected ")
     m.push_str(what)
     err_at(path, m)
 }
 
 /// The payload of one scalar (without its tag) as `kind` writes it.
-fn put_scalar(inout out: List[u8], kind: i32, v: serialization.Value, path: List[u8]) -> Result[(), serialization.Error] {
+private fn put_scalar(inout out: List[u8], kind: i32, v: serialization.Value, path: List[u8]) -> Result[(), serialization.Error] {
     if kind == INT32 || kind == ENUM || kind == INT64 || kind == SINT32 || kind == SINT64 || kind == SFIXED32 || kind == SFIXED64 {
         let n = match as_i64(v) {
             Some(x) => x
@@ -648,7 +648,7 @@ fn put_scalar(inout out: List[u8], kind: i32, v: serialization.Value, path: List
 }
 
 /// A scalar with its tag; a length-delimited kind gets its length first.
-fn put_tagged(inout out: List[u8], num: u32, kind: i32, v: serialization.Value, path: List[u8]) -> Result[(), serialization.Error] {
+private fn put_tagged(inout out: List[u8], num: u32, kind: i32, v: serialization.Value, path: List[u8]) -> Result[(), serialization.Error] {
     let wt = wire_type_of(kind)
     put_tag(inout out, num, wt)
     if wt == WT_LEN {
@@ -661,7 +661,7 @@ fn put_tagged(inout out: List[u8], num: u32, kind: i32, v: serialization.Value, 
     put_scalar(inout out, kind, v, path)
 }
 
-fn put_message_field(reg: Registry, ex: Extra, inout out: List[u8], num: u32, kind: i32, msg: List[u8], v: serialization.Value, depth: usize, lim: Limits, path: List[u8]) -> Result[(), serialization.Error] {
+private fn put_message_field(reg: Registry, ex: Extra, inout out: List[u8], num: u32, kind: i32, msg: List[u8], v: serialization.Value, depth: usize, lim: Limits, path: List[u8]) -> Result[(), serialization.Error] {
     let m = match reg.find(msg) {
         Some(x) => x
         None => {
@@ -689,7 +689,7 @@ fn put_message_field(reg: Registry, ex: Extra, inout out: List[u8], num: u32, ki
 }
 
 /// A map key's text as the wire value of `kind`.
-fn map_key_value(kind: i32, text: List[u8], path: List[u8]) -> Result[serialization.Value, serialization.Error] {
+private fn map_key_value(kind: i32, text: List[u8], path: List[u8]) -> Result[serialization.Value, serialization.Error] {
     if kind == STRING { return Ok(serialization.VStr(text)) }
     if kind == BOOL {
         if bytes.eq(text, "true".bytes()) { return Ok(serialization.VBool(true)) }
@@ -713,7 +713,7 @@ fn map_key_value(kind: i32, text: List[u8], path: List[u8]) -> Result[serializat
     }
 }
 
-fn enc_message(reg: Registry, ex: Extra, m: Message, es: List[serialization.Entry], inout out: List[u8], depth: usize, lim: Limits, path: List[u8]) -> Result[(), serialization.Error] {
+private fn enc_message(reg: Registry, ex: Extra, m: Message, es: List[serialization.Entry], inout out: List[u8], depth: usize, lim: Limits, path: List[u8]) -> Result[(), serialization.Error] {
     if depth > lim.max_depth { return Err(err_at(path, String.from("messages are nested too deeply"))) }
     let has_ex = ex.fields.len() > 0
     for f in m.fields {
@@ -841,7 +841,7 @@ fn enc_message(reg: Registry, ex: Extra, m: Message, es: List[serialization.Entr
 
 // ---- decoding: bytes and a schema to a serialization.Value ----
 
-fn default_of(kind: i32) -> serialization.Value {
+private fn default_of(kind: i32) -> serialization.Value {
     if kind == INT32 || kind == INT64 || kind == SINT32 || kind == SINT64 || kind == SFIXED32 || kind == SFIXED64 || kind == ENUM { return serialization.VInt(0) }
     if kind == UINT32 || kind == UINT64 || kind == FIXED32 || kind == FIXED64 { return serialization.VUint(0) }
     if kind == BOOL { return serialization.VBool(false) }
@@ -853,7 +853,7 @@ fn default_of(kind: i32) -> serialization.Value {
 
 /// Where a field's payload is: `(start, end, next)`: for a varint or fixed field the value's bytes, for a
 /// length-delimited one the content; `next` is the position after the field. Groups are not here.
-fn extent(b: List[u8], q: usize, wt: u32, end: usize) -> Result[(usize, usize, usize), String] {
+private fn extent(b: List[u8], q: usize, wt: u32, end: usize) -> Result[(usize, usize, usize), String] {
     if wt == WT_VARINT {
         let (v, nq) = get_varint(b, q)?
         if nq > end { return Err(String.from("a truncated varint")) }
@@ -876,13 +876,13 @@ fn extent(b: List[u8], q: usize, wt: u32, end: usize) -> Result[(usize, usize, u
 }
 
 /// The position after the group that starts at `pos` (just after its start-group tag), tracking nesting.
-fn skip_group(b: List[u8], pos: usize, end: usize, num: u32, depth: usize) -> Result[usize, String] {
+private fn skip_group(b: List[u8], pos: usize, end: usize, num: u32, depth: usize) -> Result[usize, String] {
     let (inner, next) = group_extent(b, pos, end, num, depth)?
     Ok(next)
 }
 
 /// Where the group that starts at `pos` ends: the position of its end-group tag and the position after it.
-fn group_extent(b: List[u8], pos: usize, end: usize, num: u32, depth: usize) -> Result[(usize, usize), String] {
+private fn group_extent(b: List[u8], pos: usize, end: usize, num: u32, depth: usize) -> Result[(usize, usize), String] {
     if depth > 100 { return Err(String.from("groups are nested too deeply")) }
     let mut p = pos.copy()
     while p < end {
@@ -907,7 +907,7 @@ fn group_extent(b: List[u8], pos: usize, end: usize, num: u32, depth: usize) -> 
 
 /// One scalar of `kind` from the payload `[ps, pe)` of a field with wire type `wt`; None when the wire type is not
 /// the kind's (the field is then unknown).
-fn dec_scalar(kind: i32, wt: u32, b: List[u8], ps: usize, pe: usize, path: List[u8]) -> Result[Option[serialization.Value], serialization.Error] {
+private fn dec_scalar(kind: i32, wt: u32, b: List[u8], ps: usize, pe: usize, path: List[u8]) -> Result[Option[serialization.Value], serialization.Error] {
     if wt != wire_type_of(kind) { return Ok(None) }
     if wt == WT_VARINT {
         let r1_ = match get_varint(b, ps) {
@@ -951,7 +951,7 @@ fn dec_scalar(kind: i32, wt: u32, b: List[u8], ps: usize, pe: usize, path: List[
 }
 
 /// A map key as text.
-fn key_text(kind: i32, v: serialization.Value) -> List[u8] {
+private fn key_text(kind: i32, v: serialization.Value) -> List[u8] {
     match v {
         serialization.VStr(s) => s
         serialization.VBool(x) => { if x { "true".bytes() } else { "false".bytes() } }
@@ -961,7 +961,7 @@ fn key_text(kind: i32, v: serialization.Value) -> List[u8] {
     }
 }
 
-fn dec_message(reg: Registry, ex: Extra, m: Message, b: List[u8], start: usize, end: usize, depth: usize, lim: Limits, path: List[u8]) -> Result[serialization.Value, serialization.Error] {
+private fn dec_message(reg: Registry, ex: Extra, m: Message, b: List[u8], start: usize, end: usize, depth: usize, lim: Limits, path: List[u8]) -> Result[serialization.Value, serialization.Error] {
     if depth > lim.max_depth { return Err(err_at(path, String.from("messages are nested too deeply"))) }
     let nf = m.fields.len()
     // what the Extra knows of each field (nothing, without one), and the closed enum of an enum field
@@ -1326,7 +1326,7 @@ fn dec_message(reg: Registry, ex: Extra, m: Message, b: List[u8], start: usize, 
 
 // ---- typed access ----
 
-fn message_named[N: strings.Text](reg: Registry, name: N) -> Result[Message, serialization.Error] {
+private fn message_named[N: strings.Text](reg: Registry, name: N) -> Result[Message, serialization.Error] {
     match reg.find(name.text().bytes()) {
         Some(m) => Ok(m)
         None => {
@@ -1338,11 +1338,11 @@ fn message_named[N: strings.Text](reg: Registry, name: N) -> Result[Message, ser
 }
 
 /// `x` (a type that is `Serialize`: a generated message) as the wire form of the message `msg` of `reg`.
-pub fn encode[T: serialization.Serialize, N: strings.Text](reg: Registry, msg: N, x: T) -> Result[List[u8], serialization.Error] {
+fn encode[T: serialization.Serialize, N: strings.Text](reg: Registry, msg: N, x: T) -> Result[List[u8], serialization.Error] {
     encode_with(reg, msg, x, limits())
 }
 
-pub fn encode_with[T: serialization.Serialize, N: strings.Text](reg: Registry, msg: N, x: T, lim: Limits) -> Result[List[u8], serialization.Error] {
+fn encode_with[T: serialization.Serialize, N: strings.Text](reg: Registry, msg: N, x: T, lim: Limits) -> Result[List[u8], serialization.Error] {
     let m = message_named(reg, msg)?
     let v = serialization.to_value(x)?
     let es = match v {
@@ -1356,11 +1356,11 @@ pub fn encode_with[T: serialization.Serialize, N: strings.Text](reg: Registry, m
 }
 
 /// The message `msg` of `reg` in `b`, as a value of type T (a generated message).
-pub fn decode[T: serialization.Deserialize, N: strings.Text](reg: Registry, msg: N, b: List[u8]) -> Result[T, serialization.Error] {
+fn decode[T: serialization.Deserialize, N: strings.Text](reg: Registry, msg: N, b: List[u8]) -> Result[T, serialization.Error] {
     decode_with(reg, msg, b, limits())
 }
 
-pub fn decode_with[T: serialization.Deserialize, N: strings.Text](reg: Registry, msg: N, b: List[u8], lim: Limits) -> Result[T, serialization.Error] {
+fn decode_with[T: serialization.Deserialize, N: strings.Text](reg: Registry, msg: N, b: List[u8], lim: Limits) -> Result[T, serialization.Error] {
     if b.len() > lim.max_bytes { return Err(serialization.error("the input is larger than the limit")) }
     let m = message_named(reg, msg)?
     let v = dec_message(reg, extra(), m, b, 0, b.len(), 0, lim, List.new())?
@@ -1368,13 +1368,13 @@ pub fn decode_with[T: serialization.Deserialize, N: strings.Text](reg: Registry,
 }
 
 /// The message `msg` in `b` as a `serialization.Value` (names and values, no Eider type).
-pub fn decode_value[N: strings.Text](reg: Registry, msg: N, b: List[u8]) -> Result[serialization.Value, serialization.Error] {
+fn decode_value[N: strings.Text](reg: Registry, msg: N, b: List[u8]) -> Result[serialization.Value, serialization.Error] {
     let m = message_named(reg, msg)?
     dec_message(reg, extra(), m, b, 0, b.len(), 0, limits(), List.new())
 }
 
 /// A `serialization.Value` (a record: what `serialization.to_value` gives for a message) as the wire form of `msg`.
-pub fn encode_value[N: strings.Text](reg: Registry, msg: N, v: serialization.Value) -> Result[List[u8], serialization.Error] {
+fn encode_value[N: strings.Text](reg: Registry, msg: N, v: serialization.Value) -> Result[List[u8], serialization.Error] {
     let m = message_named(reg, msg)?
     let es = match v {
         serialization.VMap(e) => e
@@ -1395,17 +1395,17 @@ pub fn encode_value[N: strings.Text](reg: Registry, msg: N, v: serialization.Val
 // value. Groups (`GROUP`) are in the registry and need no `Extra`.
 
 /// As `encode`, with what `ex` says of the schema.
-pub fn encode_ex[T: serialization.Serialize, N: strings.Text](reg: Registry, ex: Extra, msg: N, x: T) -> Result[List[u8], serialization.Error] {
+fn encode_ex[T: serialization.Serialize, N: strings.Text](reg: Registry, ex: Extra, msg: N, x: T) -> Result[List[u8], serialization.Error] {
     encode_value_ex(reg, ex, msg, serialization.to_value(x)?)
 }
 
 /// As `decode`, with what `ex` says of the schema.
-pub fn decode_ex[T: serialization.Deserialize, N: strings.Text](reg: Registry, ex: Extra, msg: N, b: List[u8]) -> Result[T, serialization.Error] {
+fn decode_ex[T: serialization.Deserialize, N: strings.Text](reg: Registry, ex: Extra, msg: N, b: List[u8]) -> Result[T, serialization.Error] {
     serialization.from_value(decode_value_ex(reg, ex, msg, b)?)
 }
 
 /// As `decode_value`, with what `ex` says of the schema.
-pub fn decode_value_ex[N: strings.Text](reg: Registry, ex: Extra, msg: N, b: List[u8]) -> Result[serialization.Value, serialization.Error] {
+fn decode_value_ex[N: strings.Text](reg: Registry, ex: Extra, msg: N, b: List[u8]) -> Result[serialization.Value, serialization.Error] {
     let lim = limits()
     if b.len() > lim.max_bytes { return Err(serialization.error("the input is larger than the limit")) }
     let m = message_named(reg, msg)?
@@ -1413,7 +1413,7 @@ pub fn decode_value_ex[N: strings.Text](reg: Registry, ex: Extra, msg: N, b: Lis
 }
 
 /// As `encode_value`, with what `ex` says of the schema.
-pub fn encode_value_ex[N: strings.Text](reg: Registry, ex: Extra, msg: N, v: serialization.Value) -> Result[List[u8], serialization.Error] {
+fn encode_value_ex[N: strings.Text](reg: Registry, ex: Extra, msg: N, v: serialization.Value) -> Result[List[u8], serialization.Error] {
     let m = message_named(reg, msg)?
     let es = match v {
         serialization.VMap(e) => e
@@ -1467,7 +1467,7 @@ pub fn encode_value_ex[N: strings.Text](reg: Registry, ex: Extra, msg: N, v: ser
 /// another encoding of the field's type; `key`, the key type of a map; `unpacked`, a repeated scalar written
 /// unpacked. For an `Extra` (`add_extra[T]`): `required`, `json` (the field's JSON name) and `enum_type` (the full
 /// name of its enum).
-pub attr proto {
+attr proto {
     name: str = "",
     tag: u32 = 0,
     @[key(values = "int32, sint32, sfixed32, enum, int64, sint64, sfixed64, uint32, fixed32, uint64, fixed64, double, float, group")] kind: str = "",
@@ -1479,15 +1479,15 @@ pub attr proto {
 }
 
 /// What `@[proto(...)]` says of one field, for `Schema.proto_part`.
-pub type Spec = { num: u32, name: str, kind: str, key: str, unpacked: bool }
+type Spec = { num: u32, name: str, kind: str, key: str, unpacked: bool }
 
 /// What a field of an Eider type is in a message: one numbered field, or the members of a oneof.
-pub type Part = | One(field: Field) | Members(variants: List[Field])
+type Part = | One(field: Field) | Members(variants: List[Field])
 
 /// A type that can be a field of a message. Records and enums derive it (a record is a message, an enum the
 /// members of a oneof); the scalar types, `Option`, `List`, `Map[String, V]` and `Box` have it.
 @[derive]
-pub trait Schema {
+trait Schema {
     /// The field a value of this type is, for the numbers and names in `s`.
     fn proto_part(s: Spec) -> Part {
         comptime if is_enum_type[Self] {
@@ -1507,7 +1507,7 @@ pub trait Schema {
     }
 }
 
-fn kind_named(name: str) -> i32 {
+private fn kind_named(name: str) -> i32 {
     if name == "double" { return DOUBLE }
     if name == "float" { return FLOAT }
     if name == "int64" { return INT64 }
@@ -1527,7 +1527,7 @@ fn kind_named(name: str) -> i32 {
 }
 
 /// A scalar field: `kind` when it is one of `allowed` (the kinds an Eider type can be), else the type's own.
-fn scalar_part(s: Spec, own: i32, allowed: List[i32], eider: str) -> Part {
+private fn scalar_part(s: Spec, own: i32, allowed: List[i32], eider: str) -> Part {
     let mut kind = own.copy()
     if s.kind.len() > 0 {
         kind = kind_named(s.kind)
@@ -1626,23 +1626,23 @@ impl[T: Schema] Schema for Map[String, T] {
     fn proto_add(inout reg: Registry) { T.proto_add(inout reg) }
 }
 
-fn part_of[F: Schema](s: Spec) -> Part { F.proto_part(s) }
+private fn part_of[F: Schema](s: Spec) -> Part { F.proto_part(s) }
 
-fn add_of[F: Schema](inout reg: Registry) { F.proto_add(inout reg) }
+private fn add_of[F: Schema](inout reg: Registry) { F.proto_add(inout reg) }
 
 /// The full name of the message a record type is: its `@[proto(name = "...")]`.
-pub fn name_of[T]() -> String {
+fn name_of[T]() -> String {
     if attr[proto](T).name.len() == 0 { panic("proto: a record that derives Schema needs @[proto(name = \"pkg.Message\")]") }
     String.from(attr[proto](T).name)
 }
 
-fn check_number(msg: String, name: str, num: u32, seen: List[u32]) {
+private fn check_number(msg: String, name: str, num: u32, seen: List[u32]) {
     if num == 0 || num > 536870911 || (num >= 19000 && num <= 19999) { panic("proto: {msg}.{name}: the field number {num} is out of range or reserved") }
     if seen.contains(num) { panic("proto: {msg}.{name}: the field number {num} is used twice") }
 }
 
 /// The message of record type `T` and those of its fields, added to `reg` (what the derived `proto_add` does).
-pub fn add_record[T](inout reg: Registry) {
+fn add_record[T](inout reg: Registry) {
     let name = name_of[T]()
     if reg.msgs.contains(name.copy()) { return }
     let mut m = Message(name.bytes(), List.new(), List.new())
@@ -1674,7 +1674,7 @@ pub fn add_record[T](inout reg: Registry) {
 }
 
 /// The members of the oneof that enum type `E` is: one per variant, each holding one field (`value`).
-pub fn members_of[E]() -> List[Field] {
+fn members_of[E]() -> List[Field] {
     let mut out: List[Field] = List.new()
     comptime for v in variants(E) {
         if attr[proto](v).tag == 0 { panic("proto: the oneof variant {v.name} needs @[proto(tag = N)]") }
@@ -1694,29 +1694,29 @@ pub fn members_of[E]() -> List[Field] {
 }
 
 /// The messages of the members of the oneof that enum type `E` is, added to `reg`.
-pub fn add_members[E](inout reg: Registry) {
+fn add_members[E](inout reg: Registry) {
     comptime for v in variants(E) {
         comptime for p in fields(v) { add_of[p.Type](inout reg) }
     }
 }
 
 /// The registry of `T` (a record that derives `Schema`): its message and every message it refers to.
-pub fn schema[T: Schema]() -> Registry {
+fn schema[T: Schema]() -> Registry {
     let mut reg = registry()
     T.proto_add(inout reg)
     reg
 }
 
 /// Adds the messages of `T` to a registry that has others.
-pub fn add_schema[T: Schema](inout reg: Registry) { T.proto_add(inout reg) }
+fn add_schema[T: Schema](inout reg: Registry) { T.proto_add(inout reg) }
 
 /// `x` as the wire form of its own message (`@[proto(name = ...)]`); `reg` is `schema[T]()` or holds it.
-pub fn marshal[T: Schema + serialization.Serialize](reg: Registry, x: T) -> Result[List[u8], serialization.Error] {
+fn marshal[T: Schema + serialization.Serialize](reg: Registry, x: T) -> Result[List[u8], serialization.Error] {
     encode(reg, name_of[T](), x)
 }
 
 /// The message of `T` in `b`.
-pub fn unmarshal[T: Schema + serialization.Deserialize](reg: Registry, b: List[u8]) -> Result[T, serialization.Error] {
+fn unmarshal[T: Schema + serialization.Deserialize](reg: Registry, b: List[u8]) -> Result[T, serialization.Error] {
     decode(reg, name_of[T](), b)
 }
 
@@ -1725,7 +1725,7 @@ pub fn unmarshal[T: Schema + serialization.Deserialize](reg: Registry, b: List[u
 /// field with `kind = "enum"`, of a list of them or of a map's values; the enum itself is `add_enum_type` or
 /// `Extra.add_enum`). Only `T`'s own fields: call it for each record that has such attributes. The members of a
 /// oneof are described with `Extra.set_enum` and `Extra.set_json_name`.
-pub fn add_extra[T](inout ex: Extra) {
+fn add_extra[T](inout ex: Extra) {
     let name = name_of[T]()
     comptime for f in fields(T) {
         comptime if f.name != "unknown_fields" {
@@ -1744,7 +1744,7 @@ pub fn add_extra[T](inout ex: Extra) {
 /// The enum `name` whose values are the variants of the Eider enum `E` (variants without fields), added to `ex`: a
 /// value's name is the variant's, its number the variant's `@[proto(tag = N)]`, or its position (0 for the first)
 /// without one.
-pub fn add_enum_type[E](inout ex: Extra, name: str, closed: bool) {
+fn add_enum_type[E](inout ex: Extra, name: str, closed: bool) {
     let mut e = enum_type(name, closed)
     comptime for v in variants(E) {
         let num: i32 = if attr[proto](v).tag != 0 { attr[proto](v).tag as i32 } else { v.index as i32 }

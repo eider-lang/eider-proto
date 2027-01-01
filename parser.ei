@@ -20,19 +20,19 @@ import std.strings
 /// `pkg.Other`, `.pkg.Other`); for a map, `map_key` and `map_val` are set (and `typ` is empty). `label`: 0 singular,
 /// 1 repeated, 2 optional (`optional`, with presence). `oneof` is the oneof's name ("" if none). `packed`: -1 default,
 /// 0 `packed = false`, 1 `packed = true`.
-pub type Field = { name: String, num: u32, typ: String, label: i32, oneof: String, map_key: String, map_val: String, packed: i32, line: u32 }
+type Field = { name: String, num: u32, typ: String, label: i32, oneof: String, map_key: String, map_val: String, packed: i32, line: u32 }
 
-pub type EnumValue = { name: String, num: i64 }
+type EnumValue = { name: String, num: i64 }
 
-pub type Enum = { name: String, values: List[EnumValue] }
+type Enum = { name: String, values: List[EnumValue] }
 
-pub type Message = { name: String, fields: List[Field], oneofs: List[String], messages: List[Message], enums: List[Enum] }
+type Message = { name: String, fields: List[Field], oneofs: List[String], messages: List[Message], enums: List[Enum] }
 
-pub type Rpc = { name: String, input: String, output: String, client_stream: bool, server_stream: bool }
+type Rpc = { name: String, input: String, output: String, client_stream: bool, server_stream: bool }
 
-pub type Service = { name: String, rpcs: List[Rpc] }
+type Service = { name: String, rpcs: List[Rpc] }
 
-pub type File = {
+type File = {
     path: String,
     syntax: String,
     package: String,
@@ -46,14 +46,14 @@ pub type File = {
 // ---- tokens ----
 
 /// kind: 0 end, 1 identifier (dots included: `a.b.C`), 2 integer, 3 string, 4 symbol, 5 float
-type Tok = { kind: i32, text: String, line: u32, col: u32, num: i64 }
+private type Tok = { kind: i32, text: String, line: u32, col: u32, num: i64 }
 
-type Lexer = { src: List[u8], pos: usize, line: u32, col: u32 }
+private type Lexer = { src: List[u8], pos: usize, line: u32, col: u32 }
 
-fn is_ident_start(c: u8) -> bool { (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c == 95 }
-fn is_digit(c: u8) -> bool { c >= 48 && c <= 57 }
+private fn is_ident_start(c: u8) -> bool { (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c == 95 }
+private fn is_digit(c: u8) -> bool { c >= 48 && c <= 57 }
 
-fn lerr(lx: Lexer, why: str) -> String {
+private fn lerr(lx: Lexer, why: str) -> String {
     let mut m = String.from("line ")
     m.append(lx.line.to_string())
     m.push_str(", column ")
@@ -187,11 +187,11 @@ impl Lexer {
 
 // ---- the parser ----
 
-type P = { lx: Lexer, tok: Tok, ahead: Option[Tok] }
+private type P = { lx: Lexer, tok: Tok, ahead: Option[Tok] }
 
-fn perr(t: Tok, why: str) -> String { perr_s(t, String.from(why)) }
+private fn perr(t: Tok, why: str) -> String { perr_s(t, String.from(why)) }
 
-fn perr_s(t: Tok, why: String) -> String {
+private fn perr_s(t: Tok, why: String) -> String {
     let mut m = String.from("line ")
     m.append(t.line.to_string())
     m.push_str(", column ")
@@ -473,7 +473,7 @@ impl P {
 }
 
 /// Parses the text of the file `path`.
-pub fn parse(path: String, src: List[u8]) -> Result[File, String] {
+fn parse(path: String, src: List[u8]) -> Result[File, String] {
     let mut p = P(Lexer(src, 0, 1, 1), Tok(0, String.from(""), 1, 1, 0), None)
     p.advance()?
     let mut f = File(path, String.from("proto2"), String.from(""), List.new(), List.new(), List.new(), List.new(), List.new())

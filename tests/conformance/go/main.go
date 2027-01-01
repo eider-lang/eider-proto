@@ -1,15 +1,15 @@
 // The reference side of eider-proto's conformance tests: Google's protobuf for Go (google.golang.org/protobuf)
 // decides what every case should do, and checks what Eider wrote.
 //
-//	oracle extract <test_messages_proto3.pb.go>         the serialized FileDescriptorProto in that file, as hex
-//	oracle print   <desc.hex>                           the descriptor as .proto source
-//	oracle gen     <desc.hex> <message>                 the cases: name, input (hex), ok|err, Go's own re-encoding (hex)
-//	oracle check   <desc.hex> <message> <file>          <file> is the cases with Eider's re-encodings (tests/conformance_test.ei
+//	reference extract <test_messages_proto3.pb.go>         the serialized FileDescriptorProto in that file, as hex
+//	reference print   <desc.hex>                           the descriptor as .proto source
+//	reference gen     <desc.hex> <message>                 the cases: name, input (hex), ok|err, Go's own re-encoding (hex)
+//	reference check   <desc.hex> <message> <file>          <file> is the cases with Eider's re-encodings (tests/conformance_test.ei
 //	                                                    emit): ok|err must be what this does, and each re-encoding must
 //	                                                    parse to a message equal to the parsed input (unknown fields too)
-//	oracle json    <desc.hex> <message> <cases>         for each valid case: name, input, protojson's JSON of it (hex; - when
+//	reference json    <desc.hex> <message> <cases>         for each valid case: name, input, protojson's JSON of it (hex; - when
 //	                                                    the message has no JSON form)
-//	oracle jsoncheck <desc.hex> <message> <file>        <file> is that with two more columns from Eider (tests/conformance_test.ei
+//	reference jsoncheck <desc.hex> <message> <file>        <file> is that with two more columns from Eider (tests/conformance_test.ei
 //	                                                    json): its own JSON of the input, which protojson must read as the
 //	                                                    input's message (without unknown fields, which JSON does not carry),
 //	                                                    and the wire form it reads from protojson's JSON, likewise
@@ -264,7 +264,7 @@ func jsonCheck(fd protoreflect.FileDescriptor, md protoreflect.MessageDescriptor
 
 func main() {
 	if len(os.Args) < 3 {
-		die("usage: oracle extract|print|gen|check|json|jsoncheck ...")
+		die("usage: reference extract|print|gen|check|json|jsoncheck ...")
 	}
 	switch os.Args[1] {
 	case "extract":

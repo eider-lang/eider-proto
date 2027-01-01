@@ -29,7 +29,7 @@ import proto.parser
 import proto.wkt
 
 /// The part of descriptor.proto that is read here, as a registry.
-fn desc_registry() -> proto.Registry {
+private fn desc_registry() -> proto.Registry {
     let mut r = proto.registry()
     r.add(proto.message("d.File").field(1, "name", proto.STRING).field(2, "package", proto.STRING)
         .repeated_message(4, "message_type", "d.Msg").repeated_message(5, "enum_type", "d.Enum")
@@ -51,49 +51,49 @@ fn desc_registry() -> proto.Registry {
     r
 }
 
-fn get(v: serialization.Value, k: str) -> serialization.Value {
+private fn get(v: serialization.Value, k: str) -> serialization.Value {
     match serialization.member(v, k) {
         Some(x) => x
         None => serialization.VNull
     }
 }
 
-fn text(v: serialization.Value, k: str) -> List[u8] {
+private fn text(v: serialization.Value, k: str) -> List[u8] {
     match get(v, k) {
         serialization.VStr(s) => s
         _ => List.new()
     }
 }
 
-fn int(v: serialization.Value, k: str) -> i64 {
+private fn int(v: serialization.Value, k: str) -> i64 {
     match get(v, k) {
         serialization.VInt(n) => n
         _ => 0
     }
 }
 
-fn flag(v: serialization.Value, k: str) -> bool {
+private fn flag(v: serialization.Value, k: str) -> bool {
     match get(v, k) {
         serialization.VBool(b) => b
         _ => false
     }
 }
 
-fn has(v: serialization.Value, k: str) -> bool {
+private fn has(v: serialization.Value, k: str) -> bool {
     match get(v, k) {
         serialization.VNull => false
         _ => true
     }
 }
 
-fn list(v: serialization.Value, k: str) -> List[serialization.Value] {
+private fn list(v: serialization.Value, k: str) -> List[serialization.Value] {
     match get(v, k) {
         serialization.VList(x) => x
         _ => List.new()
     }
 }
 
-fn join(scope: List[u8], name: List[u8]) -> List[u8] {
+private fn join(scope: List[u8], name: List[u8]) -> List[u8] {
     if scope.len() == 0 { return name }
     let mut out = scope.copy()
     out.push(46)
@@ -102,19 +102,19 @@ fn join(scope: List[u8], name: List[u8]) -> List[u8] {
 }
 
 /// `.pkg.Name` without its leading dot.
-fn undot(n: List[u8]) -> List[u8] {
+private fn undot(n: List[u8]) -> List[u8] {
     if n.len() > 0 && n[0] == 46 { return n.slice(1, n.len()) }
     n
 }
 
-fn fail(what: str, name: List[u8]) -> serialization.Error {
+private fn fail(what: str, name: List[u8]) -> serialization.Error {
     let mut m = String.from(what)
     m.push_str(": ")
     m.append(proto.text_of(name))
     serialization.error(m)
 }
 
-fn add_enums(inout ex: proto.Extra, scope: List[u8], es: List[serialization.Value], closed: bool) {
+private fn add_enums(inout ex: proto.Extra, scope: List[u8], es: List[serialization.Value], closed: bool) {
     for e in es {
         let mut t = proto.EnumType(join(scope, text(e, "name")), List.new(), closed)
         for v in list(e, "value") { t.values.push(proto.EnumValue(text(v, "name"), int(v, "number") as i32)) }
@@ -122,7 +122,7 @@ fn add_enums(inout ex: proto.Extra, scope: List[u8], es: List[serialization.Valu
     }
 }
 
-fn add_nested_enums(inout ex: proto.Extra, scope: List[u8], ms: List[serialization.Value], closed: bool) {
+private fn add_nested_enums(inout ex: proto.Extra, scope: List[u8], ms: List[serialization.Value], closed: bool) {
     for m in ms {
         let full = join(scope, text(m, "name"))
         add_enums(inout ex, full, list(m, "enum_type"), closed)
@@ -130,7 +130,7 @@ fn add_nested_enums(inout ex: proto.Extra, scope: List[u8], ms: List[serializati
     }
 }
 
-fn hexval(c: u8) -> i32 {
+private fn hexval(c: u8) -> i32 {
     if c >= 48 && c <= 57 { return (c - 48) as i32 }
     if c >= 97 && c <= 102 { return (c - 87) as i32 }
     if c >= 65 && c <= 70 { return (c - 55) as i32 }
@@ -138,7 +138,7 @@ fn hexval(c: u8) -> i32 {
 }
 
 /// The bytes of a `bytes` default, which a descriptor holds C-escaped.
-fn unescape(s: List[u8]) -> List[u8] {
+private fn unescape(s: List[u8]) -> List[u8] {
     let mut out: List[u8] = List.new()
     let mut i: usize = 0
     while i < s.len() {
@@ -190,7 +190,7 @@ fn unescape(s: List[u8]) -> List[u8] {
 }
 
 /// A descriptor's `default_value` (text) as the value a field of `kind` reads.
-fn default_of(ex: proto.Extra, kind: i32, enum_name: List[u8], t: List[u8]) -> Result[serialization.Value, serialization.Error] {
+private fn default_of(ex: proto.Extra, kind: i32, enum_name: List[u8], t: List[u8]) -> Result[serialization.Value, serialization.Error] {
     let s = proto.text_of(t.copy())
     if kind == proto.STRING { return Ok(serialization.VStr(t)) }
     if kind == proto.BYTES { return Ok(serialization.VBytes(unescape(t))) }
@@ -232,7 +232,7 @@ fn default_of(ex: proto.Extra, kind: i32, enum_name: List[u8], t: List[u8]) -> R
 }
 
 /// The key and value fields of the map entry messages nested in `m`, by full name.
-fn entries_of(full: List[u8], m: serialization.Value) -> Map[List[u8], serialization.Value] {
+private fn entries_of(full: List[u8], m: serialization.Value) -> Map[List[u8], serialization.Value] {
     let mut out: Map[List[u8], serialization.Value] = Map.new()
     for n in list(m, "nested_type") {
         if flag(get(n, "options"), "map_entry") { out.insert(join(full, text(n, "name")), n) }
@@ -241,7 +241,7 @@ fn entries_of(full: List[u8], m: serialization.Value) -> Map[List[u8], serializa
 }
 
 /// One field of a descriptor as a registry field and its extra. `name` is what the field is called in the registry.
-fn field_of(ex: proto.Extra, f: serialization.Value, name: List[u8], proto3: bool, entries: Map[List[u8], serialization.Value]) -> Result[(proto.Field, proto.FieldExtra), serialization.Error] {
+private fn field_of(ex: proto.Extra, f: serialization.Value, name: List[u8], proto3: bool, entries: Map[List[u8], serialization.Value]) -> Result[(proto.Field, proto.FieldExtra), serialization.Error] {
     let num = int(f, "number") as u32
     let kind = int(f, "type") as i32
     let label = int(f, "label")
@@ -290,7 +290,7 @@ fn field_of(ex: proto.Extra, f: serialization.Value, name: List[u8], proto3: boo
     Ok((fl, fx))
 }
 
-fn add_messages(inout reg: proto.Registry, inout ex: proto.Extra, with_reg: bool, scope: List[u8], ms: List[serialization.Value], proto3: bool) -> Result[(), serialization.Error] {
+private fn add_messages(inout reg: proto.Registry, inout ex: proto.Extra, with_reg: bool, scope: List[u8], ms: List[serialization.Value], proto3: bool) -> Result[(), serialization.Error] {
     for m in ms {
         if flag(get(m, "options"), "map_entry") { continue }
         let full = join(scope, text(m, "name"))
@@ -322,7 +322,7 @@ fn add_messages(inout reg: proto.Registry, inout ex: proto.Extra, with_reg: bool
 }
 
 /// The extensions declared in `exts` (at file level, or inside a message: `scope`), as fields of the messages they extend.
-fn add_extensions(inout reg: proto.Registry, inout ex: proto.Extra, scope: List[u8], exts: List[serialization.Value], proto3: bool) -> Result[(), serialization.Error] {
+private fn add_extensions(inout reg: proto.Registry, inout ex: proto.Extra, scope: List[u8], exts: List[serialization.Value], proto3: bool) -> Result[(), serialization.Error] {
     for f in exts {
         let target = undot(text(f, "extendee"))
         let mut name: List[u8] = List.new()
@@ -355,7 +355,7 @@ fn add_extensions(inout reg: proto.Registry, inout ex: proto.Extra, scope: List[
     Ok(())
 }
 
-fn nested_extensions(inout reg: proto.Registry, inout ex: proto.Extra, scope: List[u8], ms: List[serialization.Value], proto3: bool) -> Result[(), serialization.Error] {
+private fn nested_extensions(inout reg: proto.Registry, inout ex: proto.Extra, scope: List[u8], ms: List[serialization.Value], proto3: bool) -> Result[(), serialization.Error] {
     for m in ms {
         let full = join(scope, text(m, "name"))
         add_extensions(inout reg, inout ex, full.copy(), list(m, "extension"), proto3)?
@@ -364,7 +364,7 @@ fn nested_extensions(inout reg: proto.Registry, inout ex: proto.Extra, scope: Li
     Ok(())
 }
 
-fn add(inout reg: proto.Registry, inout ex: proto.Extra, with_reg: bool, data: List[u8]) -> Result[(), serialization.Error] {
+private fn add(inout reg: proto.Registry, inout ex: proto.Extra, with_reg: bool, data: List[u8]) -> Result[(), serialization.Error] {
     let f = proto.decode_value(desc_registry(), "d.File", data)?
     let syntax = text(f, "syntax")
     if bytes.eq(syntax, "editions".bytes()) || int(f, "edition") != 0 { return Err(fail("a file that uses editions is not supported", text(f, "name"))) }
@@ -382,29 +382,29 @@ fn add(inout reg: proto.Registry, inout ex: proto.Extra, with_reg: bool, data: L
 
 /// The messages of the file `data` describes (a serialized `FileDescriptorProto`) added to `reg`, and what else it
 /// says to `ex`.
-pub fn add_file(inout reg: proto.Registry, inout ex: proto.Extra, data: List[u8]) -> Result[(), serialization.Error] {
+fn add_file(inout reg: proto.Registry, inout ex: proto.Extra, data: List[u8]) -> Result[(), serialization.Error] {
     add(inout reg, inout ex, true, data)
 }
 
 /// What the file `data` describes says beyond a registry (enums, JSON names, `required`, defaults), added to `ex`:
 /// for a registry that exists already (a generated module's). Extensions are not added.
-pub fn add_extra(inout ex: proto.Extra, data: List[u8]) -> Result[(), serialization.Error] {
+fn add_extra(inout ex: proto.Extra, data: List[u8]) -> Result[(), serialization.Error] {
     let mut unused = proto.registry()
     add(inout unused, inout ex, false, data)
 }
 
 /// The `Extra` of the files in `descs` (a generated module's `add_descs`).
-pub fn extra_of(descs: List[proto.FileDesc]) -> Result[proto.Extra, serialization.Error] {
+fn extra_of(descs: List[proto.FileDesc]) -> Result[proto.Extra, serialization.Error] {
     let mut ex = proto.extra()
     for d in descs { add_extra(inout ex, d.data)? }
     Ok(ex)
 }
 
 /// A schema read from descriptors alone.
-pub type Loaded = { reg: proto.Registry, extra: proto.Extra }
+type Loaded = { reg: proto.Registry, extra: proto.Extra }
 
 /// The registry and the `Extra` of the files in `files` (serialized `FileDescriptorProto`s, dependencies first).
-pub fn load(files: List[List[u8]]) -> Result[Loaded, serialization.Error] {
+fn load(files: List[List[u8]]) -> Result[Loaded, serialization.Error] {
     let mut reg = proto.registry()
     let mut ex = proto.extra()
     for d in files { add_file(inout reg, inout ex, d)? }
@@ -413,7 +413,7 @@ pub fn load(files: List[List[u8]]) -> Result[Loaded, serialization.Error] {
 
 /// The well-known types (`Any`, `Timestamp`, `Duration`, `Empty`, `FieldMask`, the wrappers, `Struct`, `Value`,
 /// `ListValue`, `NullValue`: the files of `proto/wkt`) added to `reg` and `ex`.
-pub fn add_well_known(inout reg: proto.Registry, inout ex: proto.Extra) -> Result[(), serialization.Error] {
+fn add_well_known(inout reg: proto.Registry, inout ex: proto.Extra) -> Result[(), serialization.Error] {
     let rs = |t: String, scope: String| -> Option[descriptor.Resolved] {
         let mut full = String.from("google.protobuf.")
         full.append(t.copy())

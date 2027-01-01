@@ -1,6 +1,6 @@
 next: Option[Box[A]],
 a: Option[Box[A]],
-pub type A_K = | Inner(value: Box[A]) | N(value: i32)
+type A_K = | Inner(value: Box[A]) | N(value: i32)
 up: Option[Box[A]],
 generated, no Box
 generated, no Box
